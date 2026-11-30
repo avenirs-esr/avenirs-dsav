@@ -19,6 +19,8 @@ BddTest().given('a useTextTruncation composable', () => {
     disconnect: ReturnType<typeof vi.fn>
   }
 
+  let requestAnimationFrameMock: ReturnType<typeof vi.fn>
+
   let element: HTMLElement
   let elementRef: Ref<HTMLElement | undefined | null>
   let naturalHeight = 20
@@ -26,6 +28,9 @@ BddTest().given('a useTextTruncation composable', () => {
   let scrollWidth = 100
   let clientWidth = 100
   let unmount: (() => void) | undefined
+
+  let animationFrames: Map<number, FrameRequestCallback>
+  let nextFrameId: number
 
   function createElement () {
     const parent = document.createElement('div')
@@ -77,12 +82,21 @@ BddTest().given('a useTextTruncation composable', () => {
     return parent
   }
 
+  function flushAnimationFrames () {
+    const callbacks = [...animationFrames.values()]
+    animationFrames.clear()
+
+    callbacks.forEach(callback => callback(0))
+  }
+
   async function mountWithElement () {
     mountComposable(() => {
       result = useTextTruncation(elementRef)
       return result
     })
 
+    await nextTick()
+    flushAnimationFrames()
     await nextTick()
   }
 
@@ -94,6 +108,9 @@ BddTest().given('a useTextTruncation composable', () => {
     scrollWidth = 100
     clientWidth = 100
     unmount = undefined
+
+    animationFrames = new Map()
+    nextFrameId = 0
 
     resizeObserverMock = {
       observe: vi.fn(),
@@ -115,9 +132,16 @@ BddTest().given('a useTextTruncation composable', () => {
       disconnect = mutationObserverMock.disconnect
     })
 
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      callback(0)
-      return 0
+    requestAnimationFrameMock = vi.fn((callback: FrameRequestCallback) => {
+      const id = ++nextFrameId
+      animationFrames.set(id, callback)
+      return id
+    })
+
+    vi.stubGlobal('requestAnimationFrame', requestAnimationFrameMock)
+
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+      animationFrames.delete(id)
     })
   })
 
@@ -156,10 +180,8 @@ BddTest().given('a useTextTruncation composable', () => {
       await mountWithElement()
     })
 
-    BddTest().then('it should not be truncated', async () => {
-      await vi.waitFor(() => {
-        expect(result.isTruncated.value).toBe(false)
-      })
+    BddTest().then('it should not be truncated', () => {
+      expect(result.isTruncated.value).toBe(false)
     })
   })
 
@@ -172,10 +194,8 @@ BddTest().given('a useTextTruncation composable', () => {
       await mountWithElement()
     })
 
-    BddTest().then('it should be vertically truncated', async () => {
-      await vi.waitFor(() => {
-        expect(result.isTruncated.value).toBe(true)
-      })
+    BddTest().then('it should be vertically truncated', () => {
+      expect(result.isTruncated.value).toBe(true)
     })
   })
 
@@ -188,43 +208,58 @@ BddTest().given('a useTextTruncation composable', () => {
       await mountWithElement()
     })
 
-    BddTest().then('it should be horizontally truncated', async () => {
-      await vi.waitFor(() => {
-        expect(result.isTruncated.value).toBe(true)
-      })
+    BddTest().then('it should be horizontally truncated', () => {
+      expect(result.isTruncated.value).toBe(true)
     })
   })
 
-  BddTest().when('the element is mounted', () => {
+  BddTest().when('the component is mounted', () => {
     beforeEach(async () => {
       createElement()
       await mountWithElement()
     })
 
-    BddTest().then('it should observe the element and its parent', () => {
+    BddTest().then('it should observe the element and its parent with ResizeObserver', () => {
       expect(resizeObserverMock.observe).toHaveBeenCalledWith(element)
       expect(resizeObserverMock.observe).toHaveBeenCalledWith(element.parentElement)
     })
 
-    BddTest().then('it should observe mutations on the element and its parent', () => {
+    BddTest().then('it should observe mutations only on the element', () => {
+      expect(mutationObserverMock.observe).toHaveBeenCalledTimes(1)
+
       expect(mutationObserverMock.observe).toHaveBeenCalledWith(
         element,
-        expect.objectContaining({
+        {
           childList: true,
           characterData: true,
           subtree: true,
           attributes: true,
           attributeFilter: ['class', 'style'],
-        }),
+        },
       )
+    })
 
-      expect(mutationObserverMock.observe).toHaveBeenCalledWith(
-        element.parentElement,
-        expect.objectContaining({
-          attributes: true,
-          attributeFilter: ['class', 'style'],
-        }),
-      )
+    BddTest().then('it should schedule the truncation check with requestAnimationFrame', () => {
+      expect(requestAnimationFrameMock).toHaveBeenCalled()
+      expect(animationFrames.size).toBe(0)
+    })
+  })
+
+  BddTest().when('a truncation check is already scheduled', () => {
+    beforeEach(async () => {
+      createElement()
+
+      mountComposable(() => {
+        result = useTextTruncation(elementRef)
+        return result
+      })
+
+      await nextTick()
+    })
+
+    BddTest().then('it should not schedule another animation frame', () => {
+      expect(animationFrames.size).toBe(1)
+      expect(requestAnimationFrameMock).toHaveBeenCalledTimes(1)
     })
   })
 
@@ -242,6 +277,10 @@ BddTest().given('a useTextTruncation composable', () => {
     BddTest().then('it should disconnect the observers', () => {
       expect(resizeObserverMock.disconnect).toHaveBeenCalled()
       expect(mutationObserverMock.disconnect).toHaveBeenCalled()
+    })
+
+    BddTest().then('it should cancel the pending animation frame', () => {
+      expect(animationFrames.size).toBe(0)
     })
   })
 })

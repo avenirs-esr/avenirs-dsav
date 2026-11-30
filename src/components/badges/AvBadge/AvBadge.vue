@@ -77,18 +77,7 @@ const { isTruncated } = useTextTruncation(labelRef)
 const iconPathStyleVars = computed(() => getIconPath(icon))
 const labelToRender = computed(() => noSentenceCase ? label : toSentenceCase(label))
 
-function getBadgeContainer () {
-  const parent = badgeRef.value?.parentElement
-
-  return isTruncated.value && parent?.classList.contains('av-tooltip-trigger')
-    ? parent.parentElement?.parentElement
-    : parent
-}
-
-const { refresh } = useFitTextWidth(labelRef, {
-  enabled: () => !ellipsis,
-  container: getBadgeContainer
-})
+const { refresh } = useFitTextWidth(labelRef, { enabled: () => !ellipsis })
 watch(() => [labelToRender.value, small, icon], refresh, { flush: 'post' })
 </script>
 

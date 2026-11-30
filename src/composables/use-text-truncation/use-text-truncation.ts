@@ -1,5 +1,4 @@
 import type { Ref } from 'vue'
-import { nextTick } from 'vue'
 
 const MEASURE_CLASS = 'av-text-truncation-measure'
 const HEIGHT_TOLERANCE = 1
@@ -18,17 +17,12 @@ export function useTextTruncation (elementRef: Ref<HTMLElement | undefined | nul
   const isTruncated = ref(false)
   let resizeObserver: ResizeObserver | undefined
   let mutationObserver: MutationObserver | undefined
+  let frame: number | undefined
   let observedElement: HTMLElement | null = null
   let observedParent: HTMLElement | null = null
 
-  const checkTruncation = async () => {
-    await nextTick()
-
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => resolve())
-    })
-
-    const element = elementRef.value
+  function checkTruncation () {
+    const element = observedElement
     const parent = element?.parentElement
 
     if (!element || !parent) {
@@ -86,9 +80,25 @@ export function useTextTruncation (elementRef: Ref<HTMLElement | undefined | nul
     }
   }
 
-  const observeElement = () => {
+  function scheduleCheck () {
+    if (frame !== undefined) {
+      return
+    }
+
+    frame = requestAnimationFrame(() => {
+      frame = undefined
+      checkTruncation()
+    })
+  }
+
+  function observeElement () {
     resizeObserver?.disconnect()
     mutationObserver?.disconnect()
+
+    if (frame !== undefined) {
+      cancelAnimationFrame(frame)
+      frame = undefined
+    }
 
     observedElement = elementRef.value ?? null
     observedParent = observedElement?.parentElement ?? null
@@ -98,14 +108,14 @@ export function useTextTruncation (elementRef: Ref<HTMLElement | undefined | nul
       return
     }
 
-    resizeObserver = new ResizeObserver(checkTruncation)
+    resizeObserver = new ResizeObserver(scheduleCheck)
     resizeObserver.observe(observedElement)
 
     if (observedParent) {
       resizeObserver.observe(observedParent)
     }
 
-    mutationObserver = new MutationObserver(checkTruncation)
+    mutationObserver = new MutationObserver(scheduleCheck)
 
     mutationObserver.observe(observedElement, {
       childList: true,
@@ -115,23 +125,26 @@ export function useTextTruncation (elementRef: Ref<HTMLElement | undefined | nul
       attributeFilter: ['class', 'style'],
     })
 
-    if (observedParent) {
-      mutationObserver.observe(observedParent, {
-        attributes: true,
-        attributeFilter: ['class', 'style'],
-      })
-    }
-
-    checkTruncation()
+    scheduleCheck()
   }
 
-  onMounted(observeElement)
+  onMounted(() => {
+    observeElement()
+    document.fonts?.addEventListener('loadingdone', scheduleCheck)
+  })
 
   watch(elementRef, observeElement, { flush: 'post' })
 
   onBeforeUnmount(() => {
     resizeObserver?.disconnect()
     mutationObserver?.disconnect()
+
+    document.fonts?.removeEventListener('loadingdone', scheduleCheck)
+
+    if (frame !== undefined) {
+      cancelAnimationFrame(frame)
+    }
+
     observedElement = null
     observedParent = null
   })

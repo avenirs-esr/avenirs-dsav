@@ -54,17 +54,20 @@ export function useFitTextWidth (
   let mutationObserver: MutationObserver | undefined
   let frame: number | undefined
   let observedElement: HTMLElement | null = null
+  let observedContainer: HTMLElement | null = null
   let originalWidth = ''
   let originalPriority = ''
 
   function restoreWidth () {
-    if (observedElement) {
-      if (originalWidth) {
-        observedElement.style.setProperty('width', originalWidth, originalPriority)
-      }
-      else {
-        observedElement.style.removeProperty('width')
-      }
+    if (!observedElement) {
+      return
+    }
+
+    if (originalWidth) {
+      observedElement.style.setProperty('width', originalWidth, originalPriority)
+    }
+    else {
+      observedElement.style.removeProperty('width')
     }
   }
 
@@ -76,11 +79,13 @@ export function useFitTextWidth (
     frame = requestAnimationFrame(() => {
       frame = undefined
       const element = observedElement
+
       if (!element) {
         return
       }
 
       restoreWidth()
+
       if (!toValue(options.enabled ?? true)) {
         return
       }
@@ -88,8 +93,15 @@ export function useFitTextWidth (
       const range = document.createRange()
       range.selectNodeContents(element)
       const lines = Array.from(range.getClientRects()).filter(rect => rect.width > 0)
-      if (lines.length > 1) {
-        element.style.width = `${Math.ceil(Math.max(...lines.map(rect => rect.width)))}px`
+
+      if (lines.length <= 1) {
+        return
+      }
+
+      const fittedWidth = `${Math.ceil(Math.max(...lines.map(rect => rect.width)))}px`
+
+      if (fittedWidth !== originalWidth) {
+        element.style.setProperty('width', fittedWidth)
       }
     })
   }
@@ -97,26 +109,34 @@ export function useFitTextWidth (
   function observe () {
     resizeObserver?.disconnect()
     mutationObserver?.disconnect()
+
     if (observedElement !== elementRef.value) {
       restoreWidth()
+
       observedElement = elementRef.value ?? null
       originalWidth = observedElement?.style.getPropertyValue('width') ?? ''
       originalPriority = observedElement?.style.getPropertyPriority('width') ?? ''
     }
+
     if (!observedElement) {
+      observedContainer = null
       return
     }
 
-    resizeObserver = new ResizeObserver(refresh)
-    const container = options.container === undefined
+    observedContainer = options.container === undefined
       ? observedElement.parentElement
-      : toValue(options.container)
-    if (container) {
-      resizeObserver.observe(container)
+      : toValue(options.container) ?? null
+
+    resizeObserver = new ResizeObserver(refresh)
+
+    if (observedContainer) {
+      resizeObserver.observe(observedContainer)
     }
 
     mutationObserver = new MutationObserver(refresh)
+
     mutationObserver.observe(observedElement, { childList: true, characterData: true, subtree: true })
+
     refresh()
   }
 
@@ -134,10 +154,15 @@ export function useFitTextWidth (
     mutationObserver?.disconnect()
     window.removeEventListener('resize', refresh)
     document.fonts?.removeEventListener('loadingdone', refresh)
+
     if (frame !== undefined) {
       cancelAnimationFrame(frame)
     }
+
     restoreWidth()
+
+    observedElement = null
+    observedContainer = null
   })
 
   return { refresh }
