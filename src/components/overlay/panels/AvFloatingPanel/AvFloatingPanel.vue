@@ -158,9 +158,26 @@ defineExpose({
     right: 0 !important;
   }
 
-  .av-card[data-collapsed='false'],
-  .av-card[data-collapsed='false'] > .av-card__content-collapsible {
+  .av-card[data-collapsed='false'] {
     height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    padding-bottom: calc(var(--spacing-sm) + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .av-card[data-collapsed='false'] > :deep(.av-card__title) {
+    flex-shrink: 0;
+  }
+
+  .av-card[data-collapsed='false'] > :deep(.av-card__content-collapsible) {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
