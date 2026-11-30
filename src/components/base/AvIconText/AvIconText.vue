@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
 
 const withEllipsis = computed(() => !inline && !wrapAnywhere)
 const ellipsisClass = computed(() => withEllipsis.value ? 'av-ellipsis' : undefined)
-const ellipsisContainerClass = computed(() => withEllipsis.value ? 'av-ellipsis-container' : undefined)
+const ellipsisContainerClass = computed(() => withEllipsis.value ? 'av-ellipsis-container av-w-full' : undefined)
 const wrapAnywhereClass = computed(() => wrapAnywhere ? 'av-wrap-anywhere' : undefined)
 </script>
 
@@ -160,6 +160,7 @@ const wrapAnywhereClass = computed(() => wrapAnywhere ? 'av-wrap-anywhere' : und
 .icon-text--container {
   gap: v-bind('gap');
   max-height: fit-content;
+  min-width: 0;
 }
 
 .icon-text--text {
