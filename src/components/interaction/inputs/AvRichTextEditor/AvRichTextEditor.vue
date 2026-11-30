@@ -167,7 +167,7 @@ watch(
         counter-increment: li-counter !important;
       }
 
-      li::marker {
+      ol > li::marker {
         content: counter(li-counter) ". " !important;
       }
     }
