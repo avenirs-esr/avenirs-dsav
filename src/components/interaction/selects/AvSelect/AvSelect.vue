@@ -3,7 +3,7 @@ import type AvButton from '@/components/interaction/buttons/AvButton/AvButton.vu
 import type { AvSelectItem, AvSelectModelValue, AvSelectOption, AvSelectSelectedOption } from '@/components/interaction/selects/AvSelect/AvSelect.types'
 import type { AvInteractiveProps } from '@/types/interfaces.types'
 import { buildSelectedOptionByValue, findOptionByValue, findParentId, isOptionGroup } from '@/components/interaction/selects/AvSelect/AvSelect.utils'
-import SelectCollapse from '@/components/interaction/selects/AvSelect/components/SelectCollapse.vue'
+import SelectCollapse from '@/components/interaction/selects/AvSelect/components/SelectCollapse/SelectCollapse.vue'
 import { ICONS_DATA_URL } from '@/tokens'
 
 export interface AvSelectProps extends AvInteractiveProps {
@@ -219,7 +219,6 @@ const computedModelValue = computed({
     }
 
     modelValue.value = selected[0] ?? null
-    close()
   },
 })
 

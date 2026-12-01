@@ -38,6 +38,10 @@ export interface AvRadioButtonListItemProps extends AvInteractiveProps {
 
 const { id, listId, ariaLabel, ariaDescribedby } = defineProps<AvRadioButtonListItemProps>()
 
+const emit = defineEmits<{
+  select: []
+}>()
+
 defineSlots<{
   /**
    * Default slot used to fully customize the radio label.
@@ -47,6 +51,21 @@ defineSlots<{
 }>()
 
 const model = defineModel<string>({ required: true })
+
+const isPointerInteraction = ref(false)
+
+function handlePointerDown () {
+  isPointerInteraction.value = true
+}
+
+function handleModelUpdate (value: string | number | boolean) {
+  model.value = String(value)
+
+  if (isPointerInteraction.value) {
+    emit('select')
+    isPointerInteraction.value = false
+  }
+}
 </script>
 
 <template>
@@ -54,16 +73,18 @@ const model = defineModel<string>({ required: true })
     :aria-label="ariaLabel"
     :aria-describedby="ariaDescribedby"
     data-testid="av-radio-button-list-item"
+    @pointerdown="handlePointerDown"
   >
     <AvRadioButton
       :id="`${listId}-${id}-radio-button`"
-      v-model="model"
+      :model-value="model"
       :value="id"
       :name="`${listId}-radio-button`"
       :label="label"
       :icon="icon"
       :disabled="disabled"
       :disabled-tooltip="disabledTooltip"
+      @update:model-value="handleModelUpdate"
     >
       <template
         v-if="$slots.default"
