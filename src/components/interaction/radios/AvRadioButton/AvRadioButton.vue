@@ -9,6 +9,12 @@ import { FLUENT_ICONS } from '@/tokens'
  */
 export interface AvRadioButtonProps extends AvInteractiveProps {
   /**
+   * Unique ID of the radio button.
+   * @default `av-radio-button-${crypto.randomUUID()}`
+   */
+  id?: string
+
+  /**
    * Value of the radio button.
    * This value will be emitted when the radio is selected.
    */
@@ -67,6 +73,7 @@ defineOptions({
 })
 
 const {
+  id,
   value,
   modelValue,
   disabled,
@@ -93,7 +100,7 @@ defineSlots<{
   default?: Slot
 }>()
 
-const id = `av-radio-button-${crypto.randomUUID()}`
+const realId = computed(() => id ?? `av-radio-button-${crypto.randomUUID()}`)
 
 const isChecked = computed(() => modelValue === value)
 
@@ -111,7 +118,7 @@ const iconColor = computed(() => {
   return isChecked.value ? 'var(--dark-background-primary1)' : 'var(--icon)'
 })
 
-const iconSize = computed(() => small ? 1 : 1.5)
+const iconSize = computed(() => small ? 1.25 : 1.75)
 
 const labelClass = computed(() => {
   if (small) {
@@ -128,7 +135,7 @@ const labelClass = computed(() => {
   >
     <div class="av-radio-group av-row av-align-center av-gap-sm">
       <input
-        :id="id"
+        :id="realId"
         type="radio"
         class="av-sr-only"
         :name="name"
@@ -139,8 +146,8 @@ const labelClass = computed(() => {
         @change="emit('update:modelValue', value)"
       >
       <label
-        :for="id"
-        class="av-label av-p-none"
+        :for="realId"
+        class="av-label av-p-none av-radio-button-label"
       >
         <div class="label-container av-row av-gap-xs av-align-center">
           <AvIcon
@@ -177,6 +184,15 @@ const labelClass = computed(() => {
 </template>
 
 <style lang="scss" scoped>
+.av-radio-button-label {
+  border-radius: var(--border-radius-md);
+
+  .av-sr-only:focus-visible + & {
+    outline: 2px solid #005fcc;
+    outline-offset: 2px;
+  }
+}
+
 .av-radio-label--disabled {
   font-style: italic;
 }

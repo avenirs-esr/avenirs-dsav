@@ -51,6 +51,7 @@ _Last updated: 2026-11-05_
 - [AvCheckboxListItem](interaction/lists/AvCheckboxListItem/AvCheckboxListItem.md)
 - [AvList](interaction/lists/AvList/AvList.md)
 - [AvListItem](interaction/lists/AvListItem/AvListItem.md)
+- [AvRadioButtonListItem](interaction/lists/AvRadioButtonListItem/AvRadioButtonListItem.md)
 - [AvSortableList](interaction/lists/AvSortableList/AvSortableList.md)
 
 ### Pickers

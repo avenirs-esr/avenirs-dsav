@@ -51,6 +51,7 @@ declare module 'vue' {
     AvPagination: typeof import('./components/navigation/AvPagination/AvPagination.vue')['default']
     AvPopover: typeof import('./components/overlay/popovers/AvPopover/AvPopover.vue')['default']
     AvRadioButton: typeof import('./components/interaction/radios/AvRadioButton/AvRadioButton.vue')['default']
+    AvRadioButtonListItem: typeof import('./components/interaction/lists/AvRadioButtonListItem/AvRadioButtonListItem.vue')['default']
     AvRadioButtonSet: typeof import('./components/interaction/radios/AvRadioButtonSet/AvRadioButtonSet.vue')['default']
     AvRichButton: typeof import('./components/interaction/buttons/AvRichButton/AvRichButton.vue')['default']
     AvRichTextEditor: typeof import('./components/interaction/inputs/AvRichTextEditor/AvRichTextEditor.vue')['default']

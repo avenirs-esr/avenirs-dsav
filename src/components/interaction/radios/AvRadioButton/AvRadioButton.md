@@ -22,6 +22,7 @@ The component uses `v-model` through the `modelValue` prop and emits `update:mod
 
 | Name | Type | Default | Mandatory | Description |
 | --- | --- | --- | --- | --- |
+| `id` | `string` | `undefined` | | Unique ID of the radio button. Defaults to `av-radio-button-${crypto.randomUUID()}`. |
 | `value` | `string \| number \| boolean` | | ✅ | Value associated with the radio button. Emitted when the radio is selected. |
 | `modelValue` | `string \| number \| boolean` | | | Current selected value. Determines whether the radio button is checked. Managed by `AvRadioButtonSet` when used inside a group. |
 | `icon` | `string` | | | Optional custom icon displayed between the radio button and its label. Uses the Iconify naming convention. |

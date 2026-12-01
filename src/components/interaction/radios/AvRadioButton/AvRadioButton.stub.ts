@@ -4,6 +4,7 @@ export const AvRadioButtonStub = defineComponent({
   name: 'AvRadioButton',
   props: {
     ...AvInteractivePropsStub,
+    id: { type: String, required: false },
     value: {
       type: [String, Number, Boolean],
       required: true,
@@ -24,5 +25,22 @@ export const AvRadioButtonStub = defineComponent({
       default: false,
     },
   },
-  template: '<div class="av-radio-button-stub"><slot /></div>',
+  emits: ['update:modelValue'],
+  template: `
+    <div class="av-radio-button-stub">
+      <input
+        :id="id"
+        type="radio"
+        :name="name"
+        :value="value"
+        :checked="modelValue === value"
+        :disabled="disabled"
+        @change="$emit('update:modelValue', value)"
+      />
+      <label v-if="label" :for="id">
+        <slot>{{ label }}</slot>
+      </label>
+      <slot v-else />
+    </div>
+  `,
 })

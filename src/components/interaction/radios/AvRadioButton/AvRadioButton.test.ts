@@ -8,6 +8,9 @@ import AvRadioButton from '@/components/interaction/radios/AvRadioButton/AvRadio
 import { BddTest } from '@/tests/utils'
 import { FLUENT_ICONS } from '@/tokens'
 
+const SMALL_SIZE = 1.25
+const DEFAULT_SIZE = 1.75
+
 BddTest().given('an AvRadioButton component', () => {
   let wrapper: VueWrapper<InstanceType<typeof AvRadioButton>>
 
@@ -64,7 +67,7 @@ BddTest().given('an AvRadioButton component', () => {
 
       expect(icon.props('name')).toBe(FLUENT_ICONS.RADIO_BUTTON_16_FILLED)
       expect(icon.props('color')).toBe('var(--dark-background-primary1)')
-      expect(icon.props('size')).toBe(1.5)
+      expect(icon.props('size')).toBe(DEFAULT_SIZE)
     })
 
     BddTest().then('it should display the selected label typography', () => {
@@ -84,7 +87,7 @@ BddTest().given('an AvRadioButton component', () => {
         expect(icons).toHaveLength(2)
         expect(icons[1].props('name')).toBe('fluent:star-16-regular')
         expect(icons[1].props('color')).toBe('var(--dark-background-primary1)')
-        expect(icons[1].props('size')).toBe(1.5)
+        expect(icons[1].props('size')).toBe(DEFAULT_SIZE)
       })
     })
   })
@@ -102,8 +105,8 @@ BddTest().given('an AvRadioButton component', () => {
         const icons = wrapper.findAllComponents(AvIcon)
 
         expect(icons).toHaveLength(2)
-        expect(icons[0].props('size')).toBe(1)
-        expect(icons[1].props('size')).toBe(1)
+        expect(icons[0].props('size')).toBe(SMALL_SIZE)
+        expect(icons[1].props('size')).toBe(SMALL_SIZE)
       })
     })
   })
@@ -184,7 +187,7 @@ BddTest().given('an AvRadioButton component', () => {
 
     BddTest().when('the radio button is mounted', () => {
       BddTest().then('it should use the small icon size', () => {
-        expect(wrapper.findAllComponents(AvIcon)[0].props('size')).toBe(1)
+        expect(wrapper.findAllComponents(AvIcon)[0].props('size')).toBe(SMALL_SIZE)
       })
 
       BddTest().then('it should use the small label typography', () => {
