@@ -1,9 +1,8 @@
 <script lang="ts" setup>
 import type { Slot, VNode, VNodeArrayChildren } from 'vue'
 import type { AvInteractiveProps } from '@/types/interfaces.types'
-import { Fragment, useSlots } from 'vue'
+import { cloneVNode, Fragment, useSlots } from 'vue'
 import { AvRadioButton } from '@/components/interaction/radios'
-import RadioButton from '@/components/interaction/radios/AvRadioButtonSet/components/RadioButton.vue'
 
 /**
  * AvRadioButtonSet component props.
@@ -77,6 +76,7 @@ const {
   legend = '',
   modelValue,
   disabled = false,
+  disabledTooltip,
   required = false,
   small = false,
   inline = false,
@@ -98,10 +98,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   /**
-   * Default slot to pass in one or more `AvRadioButton` components.
-   *
-   * Each `AvRadioButton` defines the props and content for a single radio option.
-   * The content of each button will be injected into the `label` slot of `AvRadioButton`.
+   * Default slot accepts one or more AvRadioButton components.
    *
    * @slot default
    */
@@ -112,14 +109,9 @@ const realId = computed(() => id ?? `radio-button-set-${crypto.randomUUID()}`)
 
 const message = computed(() => errorMessage || validMessage)
 
-function onChange ($event: string) {
-  if ($event === modelValue) {
-    return
-  }
-  emit('update:modelValue', $event)
-}
-
-const describedByElement = computed(() => message.value ? `messages-${realId.value}` : undefined)
+const describedByElement = computed(() =>
+  message.value ? `messages-${realId.value}` : undefined,
+)
 
 type AvRadioButtonNode = VNode & { type: typeof AvRadioButton }
 
@@ -136,7 +128,7 @@ function isAvRadioButton (node: unknown): node is AvRadioButtonNode {
 }
 
 function flattenRadioButtonNodes (
-  nodes: VNode[] | VNodeArrayChildren | undefined
+  nodes: VNodeArrayChildren | undefined,
 ): AvRadioButtonNode[] {
   if (!nodes) {
     return []
@@ -155,30 +147,27 @@ function flattenRadioButtonNodes (
   })
 }
 
-function getRadioDataTestId (radio: AvRadioButtonNode): string | undefined {
-  const radioProps = radio.props as Record<string, unknown> | null | undefined
-  const radioDataTestId = radioProps?.['data-testid']
+const radios = computed(() => flattenRadioButtonNodes(slots.default?.()))
 
-  return typeof radioDataTestId === 'string' ? radioDataTestId : undefined
+function onChange (value: string | number | boolean) {
+  if (value !== modelValue) {
+    emit('update:modelValue', value)
+  }
 }
 
-const radios = computed((): AvRadioButtonNode[] => {
-  return flattenRadioButtonNodes(slots.default?.())
-})
-
-const selected = ref(modelValue)
-
-watch(() => modelValue, (val) => {
-  selected.value = val
-})
-
-watch(selected, (val) => {
-  if (val) {
-    emit('update:modelValue', val)
+function getRadioProps (radio: AvRadioButtonNode) {
+  return {
+    modelValue,
+    name,
+    disabled: radio.props?.disabled ?? disabled,
+    disabledTooltip: radio.props?.disabledTooltip ?? disabledTooltip,
+    small,
   }
-})
+}
 
-defineExpose({ selected })
+function cloneRadio (radio: AvRadioButtonNode) {
+  return cloneVNode(radio, getRadioProps(radio), true)
+}
 </script>
 
 <template>
@@ -196,20 +185,11 @@ defineExpose({ selected })
     :success-message="validMessage"
     :inline="inline"
   >
-    <RadioButton
+    <component
+      :is="cloneRadio(radio)"
       v-for="(radio, index) in radios"
       :key="index"
-      v-model="selected"
-      :value="radio.props?.value"
-      :disabled="radio.props?.disabled ?? disabled"
-      :disabled-tooltip="radio.props?.disabledTooltip ?? disabledTooltip"
-      :small="small"
-      :inline="inline"
-      :name="name"
-      :data-testid="getRadioDataTestId(radio)"
-      @update:model-value="onChange($event as string)"
-    >
-      <component :is="(radio.children as Record<string, unknown>)?.default" />
-    </RadioButton>
+      @update:model-value="onChange"
+    />
   </AvFieldset>
 </template>

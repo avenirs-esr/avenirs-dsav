@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { Slot } from 'vue'
 import type { AvInteractiveProps } from '@/types/interfaces.types'
-import AvTooltip from '@/components/overlay/tooltips/AvTooltip/AvTooltip.vue'
-import { getAvTooltipContent, isAvTooltipEnabled } from '@/components/overlay/tooltips/AvTooltip/utils'
+import AvIcon from '@/components/base/AvIcon/AvIcon.vue'
+import { FLUENT_ICONS } from '@/tokens'
 
 /**
  * AvRadioButton component props.
@@ -15,10 +15,46 @@ export interface AvRadioButtonProps extends AvInteractiveProps {
   value: string | number | boolean
 
   /**
+   * Custom icon to add between the radio and the label (Iconify naming convention)
+   */
+  icon?: string
+
+  /**
+   * Model value of the radio button.
+   *
+   * When used inside an AvRadioButtonSet, this prop is managed by the parent
+   * component and does not need to be provided explicitly.
+   */
+  modelValue?: string | number | boolean
+
+  /**
    * Optional fallback label, used if no custom label slot is provided.
    * Ignored if the `default` slot is used (see slot description).
    */
   label?: string
+
+  /**
+   * If true, displays the button in its small version.
+   *
+   * When used inside an AvRadioButtonSet, this prop is managed by the parent
+   * component and does not need to be provided explicitly.
+   *
+   * @default false
+   */
+  small?: boolean
+
+  /**
+   * Name of the input field.
+   *
+   * When used inside an AvRadioButtonSet, this prop is managed by the parent
+   * component and does not need to be provided explicitly.
+   *
+   * Must be the same for each AvRadioButton in an AvRadioButtonSet when used
+   * independently.
+   *
+   * @default ''
+   */
+  name?: string
 
   /**
    * Optional description shown under the radio label, providing more context.
@@ -26,7 +62,28 @@ export interface AvRadioButtonProps extends AvInteractiveProps {
   description?: string
 }
 
-defineProps<AvRadioButtonProps>()
+defineOptions({
+  inheritAttrs: false,
+})
+
+const {
+  value,
+  modelValue,
+  disabled,
+  small = false,
+  name = '',
+} = defineProps<AvRadioButtonProps>()
+
+const emit = defineEmits<{
+  /**
+   * Emitted when the selected radio button changes.
+   *
+   * @event update:modelValue
+   * @param value The newly selected value.
+   * Can be a `string`, `number`, or `boolean`, depending on the bound data.
+   */
+  (e: 'update:modelValue', value: string | number | boolean): void
+}>()
 
 defineSlots<{
   /**
@@ -35,14 +92,92 @@ defineSlots<{
    */
   default?: Slot
 }>()
+
+const id = `av-radio-button-${crypto.randomUUID()}`
+
+const isChecked = computed(() => modelValue === value)
+
+const radioIconName = computed(() => {
+  if (disabled) {
+    return isChecked.value ? FLUENT_ICONS.RADIO_BUTTON_OFF_16_FILLED : FLUENT_ICONS.RADIO_BUTTON_OFF_16_REGULAR
+  }
+  return isChecked.value ? FLUENT_ICONS.RADIO_BUTTON_16_FILLED : FLUENT_ICONS.RADIO_BUTTON_16_REGULAR
+})
+
+const iconColor = computed(() => {
+  if (disabled) {
+    return isChecked.value ? 'var(--selected-disabled-foreground)' : 'var(--unselected-disabled-foreground)'
+  }
+  return isChecked.value ? 'var(--dark-background-primary1)' : 'var(--icon)'
+})
+
+const iconSize = computed(() => small ? 1 : 1.5)
+
+const labelClass = computed(() => {
+  if (small) {
+    return isChecked.value ? 'caption-bold' : 'caption-regular'
+  }
+  return isChecked.value ? 'b2-bold' : 'b2-regular'
+})
 </script>
 
 <template>
-  <AvTooltip
-    :content="getAvTooltipContent({ disabled, disabledTooltip })"
-    :disabled="!isAvTooltipEnabled({ disabled, disabledTooltip })"
-    :force-focusable="isAvTooltipEnabled({ disabled, disabledTooltip })"
+  <AvFieldsetElement
+    :disabled="disabled"
+    :disabled-tooltip="disabledTooltip"
   >
-    <slot />
-  </AvTooltip>
+    <div class="av-radio-group av-row av-align-center av-gap-sm">
+      <input
+        :id="id"
+        type="radio"
+        class="av-sr-only"
+        :name="name"
+        :value="value"
+        :checked="isChecked"
+        :disabled="disabled"
+        v-bind="$attrs"
+        @change="emit('update:modelValue', value)"
+      >
+      <label
+        :for="id"
+        class="av-label av-p-none"
+      >
+        <div class="label-container av-row av-gap-xs av-align-center">
+          <AvIcon
+            class="option-radio"
+            :name="radioIconName"
+            :color="iconColor"
+            :size="iconSize"
+          />
+          <AvIcon
+            v-if="icon"
+            class="option-icon"
+            :name="icon"
+            :color="iconColor"
+            :size="iconSize"
+          />
+          <span
+            class="label av-text-text2"
+            :class="[labelClass, { 'av-radio-label--disabled': disabled }]"
+          >
+            <slot>
+              <div
+                v-if="label || description"
+                class="av-col av-gap-none"
+              >
+                <span :class="labelClass">{{ label }}</span>
+                <span class="caption-regular">{{ description }}</span>
+              </div>
+            </slot>
+          </span>
+        </div>
+      </label>
+    </div>
+  </AvFieldsetElement>
 </template>
+
+<style lang="scss" scoped>
+.av-radio-label--disabled {
+  font-style: italic;
+}
+</style>

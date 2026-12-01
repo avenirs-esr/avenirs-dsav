@@ -21,6 +21,10 @@ export const EOS_ICONS = {
 }
 
 export const FLUENT_ICONS = {
+  RADIO_BUTTON_16_REGULAR: 'fluent:radio-button-16-regular',
+  RADIO_BUTTON_16_FILLED: 'fluent:radio-button-16-filled',
+  RADIO_BUTTON_OFF_16_FILLED: 'fluent:radio-button-off-16-filled',
+  RADIO_BUTTON_OFF_16_REGULAR: 'fluent:radio-button-off-16-regular',
   TASK_LIST_SQUARE_SPARKLE_24_REGULAR: 'fluent:task-list-square-sparkle-24-regular'
 }
 

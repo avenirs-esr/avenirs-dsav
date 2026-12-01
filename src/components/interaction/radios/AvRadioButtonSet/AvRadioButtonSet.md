@@ -2,30 +2,31 @@
 
 ## ✨ Introduction
 
-The `AvRadioButtonSet` automatically manages the addition of `AvRadioButton` in a group according to the `AvRadioButton` present in the `default` slot.
+The `AvRadioButtonSet` groups multiple `AvRadioButton` components provided through its `default` slot.
 
-Radio buttons allow the user to select a single option from a list.
+Radio buttons allow the user to select a single option from a list. The component manages the shared selection state and forwards common properties to each radio button.
 
-The radio button cannot be used on its own: a minimum of 2 options is required. It is preferable not to select a default option, so that the user choice is conscious (especially if the choice is mandatory).
+The radio button set should contain at least two options. It is generally preferable not to select a default option when the choice is mandatory, so that the user's choice is conscious.
 
 ## 🏗️ Structure
 
 The `AvRadioButtonSet` component consists of the following elements:
-- A `<div>` element encompassing the entire radio group.
-- A `<fieldset>` element containing the radio buttons and associated messages.
-- A legend (`legend`) defined by the legend prop and customizable with the legend slot.
-- A hint (`hint`) defined by the hint prop and customizable with the hint slot.
-- A group of individual radio buttons rendered by the `AvRadioButton` component.
-- An information, error or validation message, displayed below the group of radio buttons (optional).
+
+- An `AvFieldset` element containing the radio buttons and associated messages.
+- A legend (`legend`) defined by the `legend` prop.
+- An optional hint (`hint`) defined by the `hint` prop.
+- A group of individual `AvRadioButton` components provided through the `default` slot.
+- An optional error or success message displayed below the group.
 
 ## 🏷️ Props
 
 | Name | Type | Default | Mandatory | Description |
 | --- | --- | --- | --- | --- |
+| `id` | `string` | Generated ID | | ID of the legend element. |
 | `name` | `string` | | ✅ | Name of the radio group, applied to each radio `<input name>`. Used for form submission and accessibility. |
-| `legend` | `string` | `undefined` | | Label (legend) for the radio group, rendered visually as a title. Helps screen readers understand the group context. |
+| `legend` | `string` | `''` | | Label (legend) for the radio group, rendered visually as a title. Helps screen readers understand the group context. |
 | `modelValue` | `string \| number \| boolean \| undefined` | | ✅ | Current selected value in the radio group. Must match one of the options values. |
-| `disabled` | `boolean` | `false` | | If true, disables all radio buttons in the group. |
+| `disabled` | `boolean` | `false` | | If true, disables the radio buttons in the group unless an individual radio explicitly overrides this property. |
 | `disabledTooltip` | `string` | | | Tooltip text displayed for disabled radio buttons in the group. |
 | `required` | `boolean` | `false` | | If true, marks the group as required and shows a required indicator. |
 | `small` | `boolean` | `false` | | If true, displays the radio buttons in compact (small) mode. |
@@ -38,13 +39,13 @@ The `AvRadioButtonSet` component consists of the following elements:
 
 | Name | Data (*payload*) | Description |
 | --- | --- | --- |
-| `'update:modelValue'` | Value (`string \| number \| boolean`) of the selected radio button | Emitted when a radio button is selected. |
+| `update:modelValue` | `string \| number \| boolean` | Emitted when a radio button is selected. |
 
 ## 🎨 Slots
 
 | Name | Description |
 | --- | --- |
-| `default` | Default slot for adding radio button (each radio button must be in an `AvRadioButton`). |
+| `default` | Accepts one or more `AvRadioButton` components. Components can be provided individually or generated using `v-for`. |
 
 ## 🚀 Storybook demos
 
@@ -52,40 +53,90 @@ You can find examples of use and demo of the component on its dedicated [Storybo
 
 ## 💡 Examples of use
 
+### Basic usage
+
 ```vue
 <template>
   <AvRadioButtonSet
     v-model="selected"
     name="test-group"
-    legend="Choisissez une option"
-    hint="Ce choix est requis"
-    :inline="true"
-    :small="false"
-    valid-message="Une erreur s’est produite"
+    legend="Choose an option"
+    hint="Select one option"
+  >
+    <AvRadioButton value="option1" label="Option 1" />
+    <AvRadioButton value="option2" label="Option 2" />
+  </AvRadioButtonSet>
+</template>
+```
+
+### Using v-for
+
+The component supports `v-for` in its default slot.
+
+```vue
+<template>
+  <AvRadioButtonSet
+    v-model="selected"
+    name="test-group"
+    legend="Choose an option"
+  >
+    <AvRadioButton
+      v-for="option in options"
+      :key="option.value"
+      :value="option.value"
+      :label="option.label"
+    />
+  </AvRadioButtonSet>
+</template>
+```
+
+### Custom content
+
+The default slot of each `AvRadioButton` can contain custom content.
+
+```vue
+<template>
+  <AvRadioButtonSet
+    v-model="selected"
+    name="test-group"
+    legend="Choose an option"
   >
     <AvRadioButton value="option1">
       <div>
-        <span class="b2-bold">Option 1</span><br>
-        <span class="b2-regular">Contenu riche avec description</span>
+        <span class="b2-bold">Option 1</span>
+        <span class="b2-regular">Rich content with a description</span>
       </div>
     </AvRadioButton>
 
     <AvRadioButton value="option2">
       <div>
-        <span class="b2-bold">Option 2</span><br>
-        <span class="b2-regular">Autre contenu personnalisé</span>
+        <span class="b2-bold">Option 2</span>
+        <span class="b2-regular">Another custom description</span>
       </div>
     </AvRadioButton>
+  </AvRadioButtonSet>
+</template>
+```
+
+### Disabled option
+
+An individual radio button can also be disabled.
+
+```vue
+<template>
+  <AvRadioButtonSet
+    v-model="selected"
+    name="test-group"
+    legend="Choose an option"
+  >
+    <AvRadioButton value="option1" label="Available option" />
 
     <AvRadioButton
-      value="option3"
+      value="option2"
+      label="Unavailable option"
       :disabled="true"
-    >
-      <div>
-        <span class="b2-bold">Option 3 (désactivée)</span><br>
-        <span class="b2-regular">Texte grisé et inaccessible</span>
-      </div>
-    </AvRadioButton>
+      disabled-tooltip="This option is unavailable"
+    />
   </AvRadioButtonSet>
 </template>
 ```

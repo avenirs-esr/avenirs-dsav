@@ -147,10 +147,10 @@ const message = computed(() => errorMessage || successMessage)
           >&nbsp;*</span>
         </div>
         <div
-          class="av-fieldset__content av-col av-gap-xs"
+          class="av-fieldset__content av-gap-xs"
           :class="{
             'av-col': !inline,
-            'av-row av-row-wrap av-justify-start': inline,
+            'av-row av-wrap av-justify-start': inline,
           }"
         >
           <slot />
