@@ -2,46 +2,60 @@
 
 // === Usual text color classes ===
 @include ns("text-error") {
-  color: var(--dark-background-error);
+  color: var(--dark-background-error) !important;
 }
 
 @include ns("text-icon") {
-  color: var(--icon);
+  color: var(--icon) !important;
 }
 
 @include ns("text-primary1") {
-  color: var(--dark-background-primary1);
+  color: var(--dark-background-primary1) !important;
 }
 
 @include ns("text-text1") {
-  color: var(--text1);
+  color: var(--text1) !important;
 }
 
 @include ns("text-text2") {
-  color: var(--text2);
+  color: var(--text2) !important;
 }
 
 @include ns("text-title") {
-  color: var(--title);
+  color: var(--title) !important;
 }
 
 // === Usual background color classes ===
 @include ns("background-base") {
-  background-color: var(--other-background-base);
+  background-color: var(--other-background-base) !important;
 }
 
 @include ns("background-card") {
-  background-color: var(--card);
+  background-color: var(--card) !important;
 }
 
 @include ns("background-card2") {
-  background-color: var(--card2);
+  background-color: var(--card2) !important;
 }
 
 @include ns("background-primary1") {
-  background-color: var(--dark-background-primary1);
+  background-color: var(--dark-background-primary1) !important;
 }
+
 // === Usual border color classes ===
 @include ns("border-stroke") {
-  border-color: var(--stroke);
+  border-color: var(--stroke) !important;
+}
+
+// === Usual linear gradient classes ===
+@include ns("bg-linear-gradient") {
+  --gradient-direction: 135deg;
+  --gradient-from: var(--light-background-accent);
+  --gradient-to: var(--light-background-info);
+
+  background: linear-gradient(
+    var(--gradient-direction),
+    var(--gradient-from) 0%,
+    var(--gradient-to) 100%
+  ) !important;
 }
