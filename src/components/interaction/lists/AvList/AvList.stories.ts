@@ -3,6 +3,7 @@ import type { AvListProps } from '@/components/interaction/lists/AvList/AvList.v
 import AvCheckboxListItem from '@/components/interaction/lists/AvCheckboxListItem/AvCheckboxListItem.vue'
 import AvList from '@/components/interaction/lists/AvList/AvList.vue'
 import AvListItem from '@/components/interaction/lists/AvListItem/AvListItem.vue'
+import AvRadioButtonListItem from '@/components/interaction/lists/AvRadioButtonListItem/AvRadioButtonListItem.vue'
 import { MDI_ICONS } from '@/tokens'
 
 /**
@@ -243,6 +244,71 @@ const TemplateCheckboxListCustom: StoryFn<AvListProps> = args => ({
 export const CheckboxListCustomItems = TemplateCheckboxListCustom.bind({})
 CheckboxListCustomItems.args = {
   size: 'xsmall',
+  bordered: true,
+  borderRadius: 'var(--radius-md)',
+  backgroundColor: 'var(--surface-alt)'
+}
+
+const TemplateRadioButtonList: StoryFn<AvListProps> = args => ({
+  components: { AvList, AvRadioButtonListItem },
+  setup () {
+    const model = ref<string>('first-item')
+
+    return {
+      args,
+      model,
+      MDI_ICONS
+    }
+  },
+  template: `
+    <AvList v-bind="args">
+      <AvRadioButtonListItem v-model="model" list-id="radio-list" id="first-item" label="First Item" />
+      <AvRadioButtonListItem v-model="model" list-id="radio-list" id="second-item" label="Second Item" :icon="MDI_ICONS.STAR" />
+      <AvRadioButtonListItem v-model="model" list-id="radio-list" id="third-item" label="Third Item (disabled)" :disabled="true" />
+    </AvList>
+  `
+})
+
+export const RadioButtonList = TemplateRadioButtonList.bind({})
+RadioButtonList.args = {
+  size: 'xsmall',
+  ariaLabel: 'Choose an option',
+  bordered: true,
+  borderRadius: 'var(--radius-md)',
+  backgroundColor: 'var(--surface-alt)'
+}
+
+const TemplateRadioButtonListCustom: StoryFn<AvListProps> = args => ({
+  components: { AvList, AvRadioButtonListItem },
+  setup () {
+    const model = ref<string>('first-item')
+
+    return {
+      args,
+      model,
+      MDI_ICONS
+    }
+  },
+  template: `
+    <AvList v-bind="args">
+      <AvRadioButtonListItem v-model="model" list-id="radio-list-custom" id="first-item">
+        <span class="b2-bold">Custom item <span class="caption-light">with caption light description</span></span>
+      </AvRadioButtonListItem>
+      <AvRadioButtonListItem v-model="model" list-id="radio-list-custom" id="second-item" label="Basic item with icon" :icon="MDI_ICONS.STAR" />
+      <AvRadioButtonListItem v-model="model" list-id="radio-list-custom" id="third-item" :icon="MDI_ICONS.STAR">
+        <div class="av-col">
+          <span>Custom item on two lines</span>
+          <span>and with icon in props</span>
+        </div>
+      </AvRadioButtonListItem>
+    </AvList>
+  `
+})
+
+export const RadioButtonListCustomItems = TemplateRadioButtonListCustom.bind({})
+RadioButtonListCustomItems.args = {
+  size: 'xsmall',
+  ariaLabel: 'Choose a custom option',
   bordered: true,
   borderRadius: 'var(--radius-md)',
   backgroundColor: 'var(--surface-alt)'

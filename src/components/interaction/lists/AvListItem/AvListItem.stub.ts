@@ -14,6 +14,8 @@ export const AvListItemStub = defineComponent({
     title: { type: String, required: false },
     description: { type: String, required: false },
     clickable: { type: Boolean, default: false },
+    ariaLabel: { type: String, required: false },
+    ariaDescribedby: { type: String, required: false }
   },
   emits: ['click'],
   template: `

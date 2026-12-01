@@ -11,7 +11,9 @@ const stories = [
   'MediumSize',
   'LargeSize',
   'CheckboxList',
-  'CheckboxListCustomItems'
+  'CheckboxListCustomItems',
+  'RadioButtonList',
+  'RadioButtonListCustomItems'
 ]
 
 testStories(component, title, stories)
