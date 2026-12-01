@@ -10,7 +10,7 @@ import { afterAll, beforeAll, beforeEach, expect, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { AvCheckboxStub } from '@/components/interaction/checkboxes/AvCheckbox/AvCheckbox.stub'
 import AvSelect from '@/components/interaction/selects/AvSelect/AvSelect.vue'
-import { SelectCollapseStub } from '@/components/interaction/selects/AvSelect/components/SelectCollapse.stub'
+import { SelectCollapseStub } from '@/components/interaction/selects/AvSelect/components/SelectCollapse/SelectCollapse.stub'
 import { AvButtonStub, AvMessageStub } from '@/tests'
 import { BddTest } from '@/tests/utils'
 
@@ -101,6 +101,11 @@ BddTest().given('an AvSelect component', () => {
 
   const selectValues = async (values: (string | number)[]) => {
     getCollapseComponent().vm.$emit('update:modelValue', values)
+
+    if (!wrapper.props('multiple')) {
+      getCollapseComponent().vm.$emit('close')
+    }
+
     await nextTick()
   }
 

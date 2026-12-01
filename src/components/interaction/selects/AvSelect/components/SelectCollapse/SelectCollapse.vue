@@ -8,6 +8,7 @@ import type {
 } from '@/components/interaction/selects/AvSelect/AvSelect.types'
 import { useEventListener } from '@vueuse/core'
 import { nextTick } from 'vue'
+import { generateId, isGroupDisabled, isGroupPartiallySelected, isGroupSelected, isOptionGroup } from '@/components/interaction/selects/AvSelect/components/SelectCollapse/SelectCollapse.utils'
 import { MDI_ICONS } from '@/tokens/icons'
 
 export interface SelectCollapseProps {
@@ -44,16 +45,6 @@ const props = withDefaults(defineProps<SelectCollapseProps>(), {
 const emit = defineEmits<{
   (e: 'close'): void
 }>()
-
-function generateId (option: AvSelectOption, id: string): string {
-  return `${id}-${option.value}`
-}
-
-function isOptionGroup (
-  option: AvSelectItem,
-): option is AvSelectOptionGroup {
-  return 'children' in option && Array.isArray(option.children)
-}
 
 /**
  * Normalize the public selection to an array.
@@ -169,8 +160,10 @@ function handleOptionUpdate (
   model.value = values.includes(option.value)
     ? [option.value]
     : []
+}
 
-  if (values.includes(option.value)) {
+function handleEnter () {
+  if (!props.multiple) {
     emit('close')
   }
 }
@@ -208,27 +201,6 @@ const selectableOptions = computed(() =>
       : option.disabled ? [] : [option],
   ),
 )
-
-function isGroupSelected (group: AvSelectOptionGroup): boolean {
-  const children = group.children.filter(child => !child.disabled)
-  const selectedValues = new Set(selectedOptions.value.map(option => option.value))
-
-  return children.length > 0
-    && children.every(child => selectedValues.has(child.value))
-}
-
-function isGroupPartiallySelected (group: AvSelectOptionGroup): boolean {
-  const children = group.children.filter(child => !child.disabled)
-  const selectedValues = new Set(selectedOptions.value.map(option => option.value))
-  const selectedChildren = children.filter(child => selectedValues.has(child.value))
-
-  return selectedChildren.length > 0
-    && selectedChildren.length < children.length
-}
-
-function isGroupDisabled (group: AvSelectOptionGroup): boolean {
-  return group.children.every(child => child.disabled)
-}
 
 function handleGroupSelection (
   group: AvSelectOptionGroup,
@@ -281,6 +253,12 @@ function handleClickSelectAllClick () {
   model.value = Array.from(modelSet)
 }
 
+function handleSelect () {
+  if (!props.multiple) {
+    emit('close')
+  }
+}
+
 onUnmounted(clean)
 </script>
 
@@ -296,6 +274,7 @@ onUnmounted(clean)
       :style="[{ '--width-host': `${hostWidth}px` }, floatingStyle]"
       class="av-select__collapse"
       data-testid="av-select-collapse"
+      @keydown.enter="handleEnter"
     >
       <p
         :id="`${id}-text-hint`"
@@ -359,12 +338,12 @@ onUnmounted(clean)
               <AvCheckbox
                 v-if="multiple"
                 :id="`${id}-group-${index}`"
-                :model-value="isGroupSelected(option) ? [true] : []"
+                :model-value="isGroupSelected(option, selectedOptions) ? [true] : []"
                 :name="`${id}-group-${index}`"
                 :value="true"
                 small
                 :disabled="isGroupDisabled(option)"
-                :aria-checked="isGroupPartiallySelected(option) ? 'mixed' : undefined"
+                :aria-checked="isGroupPartiallySelected(option, selectedOptions) ? 'mixed' : undefined"
                 :aria-label="`Sélectionner tout le groupe ${option.label}`"
                 data-testid="av-select-group-option"
                 :data-group-id="option.id"
@@ -372,40 +351,29 @@ onUnmounted(clean)
               />
             </div>
 
-            <AvCheckboxListItem
+            <SelectCollapseOption
               v-for="child in option.children"
-              :id="child.value.toString()"
-              :key="generateId(child, id)"
+              :key="generateId(child, id, multiple)"
+              :option="child"
               :model-value="model"
+              :multiple="multiple"
               list-id="select-collapse-options-list"
-              :aria-label="child.label"
-              :label="child.label"
-              :icon="child.icon"
-              :disabled="child.disabled"
-              :disabled-tooltip="child.disabledTooltip"
-              data-testid="av-select-child-option"
-              :data-group-id="option.id"
-              :data-child-id="String(child.value)"
               @update:model-value="handleOptionUpdate($event, child)"
+              @select="handleSelect"
             />
           </template>
 
-          <AvCheckboxListItem
-            v-else
-            :id="option.value.toString()"
-            :key="generateId(option, id)"
-            class="ungroup-option"
-            :model-value="model"
-            list-id="select-collapse-options-list"
-            :aria-label="option.label"
-            :label="option.label"
-            :icon="option.icon"
-            :disabled="option.disabled"
-            :disabled-tooltip="option.disabledTooltip"
-            data-testid="av-select-option"
-            :data-option-id="String(option.value)"
-            @update:model-value="handleOptionUpdate($event, option)"
-          />
+          <template v-else>
+            <SelectCollapseOption
+              :option="option"
+              :model-value="model"
+              :multiple="multiple"
+              list-id="select-collapse-options-list"
+              ungrouped
+              @update:model-value="handleOptionUpdate($event, option)"
+              @select="handleSelect"
+            />
+          </template>
         </template>
       </AvList>
 
@@ -433,11 +401,5 @@ onUnmounted(clean)
 .select-collapse-options-list {
   overflow-x: hidden;
   border: none;
-}
-
-.ungroup-option {
-  :deep(.av-fieldset__element) {
-    padding-left: 0 !important;
-  }
 }
 </style>

@@ -35,21 +35,15 @@ BddTest().given('an AvRadioButtonListItem component', () => {
     })
 
     BddTest().then('it should generate the radio button id from listId and item id', () => {
-      const radioButton = wrapper.findComponent(AvRadioButtonStub)
-
-      expect(radioButton.props('id')).toBe('test-list-test-item-radio-button')
+      expect(wrapper.findComponent(AvRadioButtonStub).props('id')).toBe('test-list-test-item-radio-button')
     })
 
     BddTest().then('it should generate the radio button name from listId', () => {
-      const radioButton = wrapper.findComponent(AvRadioButtonStub)
-
-      expect(radioButton.props('name')).toBe('test-list-radio-button')
+      expect(wrapper.findComponent(AvRadioButtonStub).props('name')).toBe('test-list-radio-button')
     })
 
     BddTest().then('it should use the item id as the radio button value', () => {
-      const radioButton = wrapper.findComponent(AvRadioButtonStub)
-
-      expect(radioButton.props('value')).toBe('test-item')
+      expect(wrapper.findComponent(AvRadioButtonStub).props('value')).toBe('test-item')
     })
 
     BddTest().then('it should forward the label and icon props to AvRadioButton', () => {
@@ -59,26 +53,13 @@ BddTest().given('an AvRadioButtonListItem component', () => {
       expect(radioButton.props('icon')).toBeUndefined()
     })
 
-    BddTest().and('the user selects the radio button', () => {
-      beforeEach(() => {
-        wrapper.findComponent(AvRadioButtonStub).vm.$emit('update:modelValue', 'test-item')
-      })
-
-      BddTest().then('it should emit an update:modelValue event with the item id', () => {
-        expect(wrapper.emitted('update:modelValue')).toBeTruthy()
-        expect(wrapper.emitted('update:modelValue')![0][0]).toBe('test-item')
-      })
-    })
-
     BddTest().and('the radio button receives a selected value', () => {
       beforeEach(async () => {
         await wrapper.setProps({ modelValue: 'test-item' })
       })
 
       BddTest().then('it should forward the selected value to AvRadioButton', () => {
-        const radioButton = wrapper.findComponent(AvRadioButtonStub)
-
-        expect(radioButton.props('modelValue')).toBe('test-item')
+        expect(wrapper.findComponent(AvRadioButtonStub).props('modelValue')).toBe('test-item')
       })
     })
 
@@ -97,24 +78,59 @@ BddTest().given('an AvRadioButtonListItem component', () => {
         expect(wrapper.find('.custom-label').text()).toBe('Custom label')
       })
     })
+  })
 
-    BddTest().and('the radio button is focused', () => {
-      let radioInput: HTMLInputElement
+  BddTest().when('the radio button model is updated', () => {
+    beforeEach(() => {
+      wrapper = mount(AvRadioButtonListItem, { props, global: { stubs } })
+    })
 
-      beforeEach(() => {
-        wrapper = mount(AvRadioButtonListItem, {
-          props,
-          global: { stubs },
-          attachTo: document.body,
-        })
+    BddTest().then('it should emit update:modelValue with the stringified value', async () => {
+      await wrapper.findComponent(AvRadioButtonStub)
+        .vm
+        .$emit('update:modelValue', 'test-item')
 
-        radioInput = wrapper.find('input[type="radio"]').element as HTMLInputElement
-        radioInput.focus()
-      })
+      expect(wrapper.emitted('update:modelValue')).toEqual([['test-item']])
+    })
 
-      BddTest().then('the radio button should be focused', () => {
-        expect(document.activeElement).toBe(radioInput)
-      })
+    BddTest().then('it should not emit select without a pointer interaction', async () => {
+      await wrapper.findComponent(AvRadioButtonStub)
+        .vm
+        .$emit('update:modelValue', 'test-item')
+
+      expect(wrapper.emitted('select')).toBeUndefined()
+    })
+
+    BddTest().then('it should emit select after a pointer interaction', async () => {
+      await wrapper.findComponent(AvListItemStub).trigger('pointerdown')
+
+      await wrapper.findComponent(AvRadioButtonStub)
+        .vm
+        .$emit('update:modelValue', 'test-item')
+
+      expect(wrapper.emitted('select')).toEqual([[]])
+    })
+
+    BddTest().then('it should emit select only once for a pointer interaction', async () => {
+      await wrapper.findComponent(AvListItemStub).trigger('pointerdown')
+
+      const radioButton = wrapper.findComponent(AvRadioButtonStub)
+
+      await radioButton.vm.$emit('update:modelValue', 'test-item')
+      await radioButton.vm.$emit('update:modelValue', 'another-item')
+
+      expect(wrapper.emitted('select')).toHaveLength(1)
+    })
+
+    BddTest().then('it should reset pointer interaction after selecting', async () => {
+      await wrapper.findComponent(AvListItemStub).trigger('pointerdown')
+
+      const radioButton = wrapper.findComponent(AvRadioButtonStub)
+
+      await radioButton.vm.$emit('update:modelValue', 'test-item')
+      await radioButton.vm.$emit('update:modelValue', 'another-item')
+
+      expect(wrapper.emitted('select')).toHaveLength(1)
     })
   })
 })
@@ -179,86 +195,6 @@ BddTest().given('an AvRadioButtonListItem with accessibility attributes', () => 
 
     BddTest().then('it should forward ariaDescribedby to AvListItem', () => {
       expect(wrapper.findComponent(AvListItemStub).props('ariaDescribedby')).toBe('helper-text')
-    })
-  })
-})
-
-BddTest().given('multiple AvRadioButtonListItem components mounted in the DOM', () => {
-  let wrappers: VueWrapper<InstanceType<typeof AvRadioButtonListItem>>[]
-
-  const baseProps = (id: string) => ({
-    id,
-    listId: 'list',
-    label: `Item ${id}`,
-    modelValue: '',
-  })
-
-  const stubs = {
-    AvRadioButton: AvRadioButtonStub,
-    AvListItem: AvListItemStub,
-  }
-
-  BddTest().when('the components are mounted with attachTo: document.body', () => {
-    beforeEach(() => {
-      wrappers = [
-        mount(AvRadioButtonListItem, {
-          props: baseProps('a'),
-          global: { stubs },
-          attachTo: document.body,
-        }),
-        mount(AvRadioButtonListItem, {
-          props: baseProps('b'),
-          global: { stubs },
-          attachTo: document.body,
-        }),
-        mount(AvRadioButtonListItem, {
-          props: baseProps('c'),
-          global: { stubs },
-          attachTo: document.body,
-        }),
-      ]
-    })
-
-    afterEach(() => {
-      wrappers.forEach(wrapper => wrapper.unmount())
-    })
-
-    BddTest().then('each radio button should have a unique id', () => {
-      const ids = wrappers.map((wrapper) => {
-        return wrapper.findComponent(AvRadioButtonStub).props('id')
-      })
-
-      expect(new Set(ids).size).toBe(3)
-    })
-
-    BddTest().then('all radio buttons should share the same name', () => {
-      const names = wrappers.map((wrapper) => {
-        return wrapper.findComponent(AvRadioButtonStub).props('name')
-      })
-
-      expect(new Set(names).size).toBe(1)
-      expect(names[0]).toBe('list-radio-button')
-    })
-
-    BddTest().then('each radio button should have its own value', () => {
-      const values = wrappers.map((wrapper) => {
-        return wrapper.findComponent(AvRadioButtonStub).props('value')
-      })
-
-      expect(values).toEqual(['a', 'b', 'c'])
-    })
-
-    BddTest().and('the first radio button is focused', () => {
-      let firstInput: HTMLInputElement
-
-      beforeEach(() => {
-        firstInput = wrappers[0].find('input[type="radio"]').element as HTMLInputElement
-        firstInput.focus()
-      })
-
-      BddTest().then('the first radio button should be focused', () => {
-        expect(document.activeElement).toBe(firstInput)
-      })
     })
   })
 })

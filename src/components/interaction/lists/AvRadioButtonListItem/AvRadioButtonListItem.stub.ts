@@ -12,7 +12,7 @@ export const AvRadioButtonListItemStub = defineComponent({
     ariaDescribedby: String,
     modelValue: { type: String, required: true },
   },
-  emits: ['update:modelValue'],
+  emits: ['update:modelValue', 'select'],
   template: `
     <div class="av-radio-button-list-item-stub">
       <input

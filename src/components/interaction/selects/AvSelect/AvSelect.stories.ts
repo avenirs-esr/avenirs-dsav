@@ -8,6 +8,106 @@ type AvSelectStoryArgs = AvSelectProps & {
   modelValue: AvSelectOption[] | AvSelectOption | null
 }
 
+/**
+ * <h1 class="n1">Enhanced drop-down list - <code>AvSelect</code></h1>
+ *
+ * <h2 class="n2">✨ Introduction</h2>
+ *
+ * <p>
+ *   <span class="b2-regular">
+ *     The <code>AvSelect</code> component enables users to select one or multiple options from a custom
+ *     drop-down list, depending on the <code>multiple</code> prop.
+ *   </span>
+ * </p>
+ *
+ * <p>
+ *   <span class="b2-regular">
+ *     The component supports flat options and one level of grouped options. Users can search the list.
+ *     In multiple-selection mode, they can select or deselect all visible enabled options and select or
+ *     deselect all enabled options within a group.
+ *   </span>
+ * </p>
+ *
+ * <p>
+ *   <span class="b2-regular">
+ *     <strong>Single-selection mode</strong> is enabled when <code>multiple</code> is <code>false</code>.
+ *     <strong>Multiple-selection mode</strong> is enabled when <code>multiple</code> is <code>true</code>.
+ *   </span>
+ * </p>
+ *
+ * <p>
+ *   <span class="b2-regular">
+ *     The component supports disabled options, optional tooltips for disabled options, hints, validation
+ *     messages, and configurable dimensions.
+ *   </span>
+ * </p>
+ *
+ * <h2 class="n2">🏗️ Structure</h2>
+ *
+ * <p>
+ *   <span class="b2-regular">
+ *     The <code>AvSelect</code> component consists of:
+ *   </span>
+ * </p>
+ *
+ * <ul>
+ *   <li>
+ *     <span class="b2-regular">
+ *       A label, provided by the mandatory <code>label</code> prop.
+ *     </span>
+ *   </li>
+ *   <li>
+ *     <span class="b2-regular">
+ *       An optional hint, provided by the <code>hint</code> prop.
+ *     </span>
+ *   </li>
+ *   <li>
+ *     <span class="b2-regular">
+ *       A button displaying the placeholder, the selected option label, or the configured selected text.
+ *     </span>
+ *   </li>
+ *   <li>
+ *     <span class="b2-regular">
+ *       A custom options panel containing:
+ *     </span>
+ *     <ul>
+ *       <li>
+ *         <span class="b2-regular">
+ *           An optional search input.
+ *         </span>
+ *       </li>
+ *       <li>
+ *         <span class="b2-regular">
+ *           An optional select-all button, available in multiple-selection mode.
+ *         </span>
+ *       </li>
+ *       <li>
+ *         <span class="b2-regular">
+ *           Flat options or groups containing child options.
+ *         </span>
+ *       </li>
+ *       <li>
+ *         <span class="b2-regular">
+ *           A group checkbox when grouped options are provided in multiple-selection mode.
+ *         </span>
+ *       </li>
+ *       <li>
+ *         <span class="b2-regular">
+ *           A message when no options match the search.
+ *         </span>
+ *       </li>
+ *     </ul>
+ *   </li>
+ * </ul>
+ *
+ * <p>
+ *   <span class="b2-regular">
+ *     Groups support only one nesting level: a group can contain options, but cannot contain other groups.
+ *     Group objects are not included in the selected model; selecting a group selects or deselects its
+ *     enabled child options.
+ *   </span>
+ * </p>
+ */
 const meta = {
   title: 'Components/Interaction/Selects/AvSelect',
   component: AvSelect,
