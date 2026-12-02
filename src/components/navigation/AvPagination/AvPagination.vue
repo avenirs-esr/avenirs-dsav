@@ -132,7 +132,7 @@ const isCurrentPage = (page: Page) => pages.indexOf(page) === currentPage
     class="av-pagination av-nav"
     :aria-label="ariaLabel"
   >
-    <ul class="av-pagination__list av-row av-row-wrap av-align-center av-gap-sm av-list-reset">
+    <ul class="av-pagination__list av-row av-row-wrap av-align-center av-gap-sm--sm av-gap-xxs av-list-reset">
       <li v-if="compact && !!compactCurrentPageLabel">
         <span class="b2-regular">
           {{ compactCurrentPageLabel }}
