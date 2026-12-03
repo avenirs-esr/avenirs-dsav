@@ -105,9 +105,22 @@ BddTest().given('a SelectCollapseOption component', () => {
       expect(getCheckbox().props('listId')).toBe('test-list')
     })
 
-    BddTest().then('it should forward the test ID', () => {
+    BddTest().then('it should forward the child option test ID when it has no group', () => {
       expect(getCheckbox().attributes('data-testid'))
-        .toBe('select-collapse-option')
+        .toBe('av-select-child-option')
+    })
+
+    BddTest().then('it should forward the option test ID when it belongs to a group', () => {
+      wrapper = mountComponent({ groupId: 'group-1' })
+
+      expect(getCheckbox().attributes('data-testid'))
+        .toBe('av-select-option')
+    })
+
+    BddTest().then('it should forward the group ID', () => {
+      wrapper = mountComponent({ groupId: 'group-1' })
+
+      expect(getCheckbox().attributes('data-group-id')).toBe('group-1')
     })
 
     BddTest().then('it should emit the updated model value', async () => {
@@ -118,11 +131,7 @@ BddTest().given('a SelectCollapseOption component', () => {
       expect(wrapper.emitted('update:modelValue')).toEqual([[values]])
     })
 
-    BddTest().and('the option is ungrouped', () => {
-      beforeEach(() => {
-        wrapper = mountComponent({ ungrouped: true })
-      })
-
+    BddTest().and('the option has no group ID', () => {
       BddTest().then('it should apply the ungroup-option class', () => {
         expect(getCheckbox().classes()).toContain('ungroup-option')
       })
@@ -130,7 +139,7 @@ BddTest().given('a SelectCollapseOption component', () => {
 
     BddTest().and('the option belongs to a group', () => {
       beforeEach(() => {
-        wrapper = mountComponent({ ungrouped: false })
+        wrapper = mountComponent({ groupId: 'group-1' })
       })
 
       BddTest().then('it should not apply the ungroup-option class', () => {
@@ -166,9 +175,32 @@ BddTest().given('a SelectCollapseOption component', () => {
       expect(getRadioButton().props('modelValue')).toBe('option-1')
     })
 
-    BddTest().then('it should forward the test ID', () => {
+    BddTest().then('it should forward the list ID', () => {
+      expect(getRadioButton().props('listId')).toBe('test-list')
+    })
+
+    BddTest().then('it should forward the child option test ID when it has no group', () => {
       expect(getRadioButton().attributes('data-testid'))
-        .toBe('select-collapse-option')
+        .toBe('av-select-child-option')
+    })
+
+    BddTest().then('it should forward the option test ID when it belongs to a group', () => {
+      wrapper = mountComponent({
+        multiple: false,
+        groupId: 'group-1',
+      })
+
+      expect(getRadioButton().attributes('data-testid'))
+        .toBe('av-select-option')
+    })
+
+    BddTest().then('it should forward the group ID', () => {
+      wrapper = mountComponent({
+        multiple: false,
+        groupId: 'group-1',
+      })
+
+      expect(getRadioButton().attributes('data-group-id')).toBe('group-1')
     })
 
     BddTest().then('it should convert the updated value into an array', async () => {
@@ -185,16 +217,22 @@ BddTest().given('a SelectCollapseOption component', () => {
       expect(wrapper.emitted('select')).toEqual([[]])
     })
 
-    BddTest().and('the option is ungrouped', () => {
+    BddTest().and('the option has no group ID', () => {
+      BddTest().then('it should apply the ungroup-option class', () => {
+        expect(getRadioButton().classes()).toContain('ungroup-option')
+      })
+    })
+
+    BddTest().and('the option belongs to a group', () => {
       beforeEach(() => {
         wrapper = mountComponent({
           multiple: false,
-          ungrouped: true,
+          groupId: 'group-1',
         })
       })
 
-      BddTest().then('it should apply the ungroup-option class', () => {
-        expect(getRadioButton().classes()).toContain('ungroup-option')
+      BddTest().then('it should not apply the ungroup-option class', () => {
+        expect(getRadioButton().classes()).not.toContain('ungroup-option')
       })
     })
 
