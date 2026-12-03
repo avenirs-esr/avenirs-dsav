@@ -8,7 +8,7 @@ export interface SelectCollapseOptionProps {
   modelValue: (string | number)[]
   multiple: boolean
   listId: string
-  ungrouped?: boolean
+  groupId?: string
 }
 
 defineProps<SelectCollapseOptionProps>()
@@ -34,20 +34,22 @@ function optionToListItemProps (option: AvSelectOption) {
   <AvCheckboxListItem
     v-if="multiple"
     v-bind="optionToListItemProps(option)"
-    :class="{ 'ungroup-option': ungrouped }"
+    :class="{ 'ungroup-option': !groupId }"
     :model-value="modelValue"
     :list-id="listId"
-    data-testid="select-collapse-option"
+    :data-testid="groupId ? 'av-select-option' : 'av-select-child-option'"
+    :data-group-id="groupId"
     @update:model-value="emit('update:modelValue', $event)"
   />
 
   <AvRadioButtonListItem
     v-else
     v-bind="optionToListItemProps(option)"
-    :class="{ 'ungroup-option': ungrouped }"
+    :class="{ 'ungroup-option': !groupId }"
     :model-value="String(modelValue[0])"
     :list-id="listId"
-    data-testid="select-collapse-option"
+    :data-testid="groupId ? 'av-select-option' : 'av-select-child-option'"
+    :data-group-id="groupId"
     @update:model-value="emit('update:modelValue', [$event])"
     @select="emit('select')"
   />

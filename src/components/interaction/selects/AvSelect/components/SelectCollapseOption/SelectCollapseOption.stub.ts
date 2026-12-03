@@ -19,9 +19,9 @@ export const SelectCollapseOptionStub = defineComponent({
       type: String,
       required: true,
     },
-    ungrouped: {
-      type: Boolean,
-      default: false,
+    groupId: {
+      type: String,
+      default: undefined,
     },
   },
   emits: ['update:modelValue', 'select'],

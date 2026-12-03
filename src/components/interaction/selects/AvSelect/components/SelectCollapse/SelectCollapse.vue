@@ -358,6 +358,7 @@ onUnmounted(clean)
               :model-value="model"
               :multiple="multiple"
               list-id="select-collapse-options-list"
+              :group-id="option.id"
               @update:model-value="handleOptionUpdate($event, child)"
               @select="handleSelect"
             />
@@ -369,7 +370,6 @@ onUnmounted(clean)
               :model-value="model"
               :multiple="multiple"
               list-id="select-collapse-options-list"
-              ungrouped
               @update:model-value="handleOptionUpdate($event, option)"
               @select="handleSelect"
             />

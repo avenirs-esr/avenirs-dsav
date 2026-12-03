@@ -94,6 +94,7 @@ BddTest().given('a SelectCollapse component', () => {
   const getCollapse = () => wrapper.find(`#${defaultProps.id}-collapse`)
   const getSearchInput = () => wrapper.find('input')
   const getOptions = () => wrapper.findAllComponents(SelectCollapseOptionStub)
+  const getGroupLabels = () => wrapper.findAll('[data-testid="av-select-group-label"]')
 
   const getOption = (value: string | number) =>
     getOptions().find(component => component.props('option').value === value)
@@ -128,7 +129,6 @@ BddTest().given('a SelectCollapse component', () => {
         modelValue: [],
         multiple: true,
         listId: 'select-collapse-options-list',
-        ungrouped: true,
       })
     })
 
@@ -210,14 +210,21 @@ BddTest().given('a SelectCollapse component', () => {
     })
 
     BddTest().then('it should render group labels', () => {
-      expect(wrapper.findAll('[data-testid="av-select-group-label"]')).toHaveLength(2)
+      expect(getGroupLabels()).toHaveLength(2)
       expect(wrapper.text()).toContain('Group 1')
       expect(wrapper.text()).toContain('Group 2')
     })
 
-    BddTest().then('it should render grouped options without the ungrouped class', () => {
-      expect(getOption('1')?.props('ungrouped')).toBeFalsy()
-      expect(getOption('2')?.props('ungrouped')).toBeFalsy()
+    BddTest().then('it should forward the group IDs to group labels', () => {
+      expect(getGroupLabels()[0].attributes('data-group-id')).toBe('group-1')
+      expect(getGroupLabels()[1].attributes('data-group-id')).toBe('group-2')
+    })
+
+    BddTest().then('it should render grouped options with their group IDs', () => {
+      expect(getOption('1')?.props('groupId')).toBe('group-1')
+      expect(getOption('2')?.props('groupId')).toBe('group-1')
+      expect(getOption('3')?.props('groupId')).toBe('group-2')
+      expect(getOption('4')?.props('groupId')).toBe('group-2')
     })
 
     BddTest().then('it should render all group children', () => {
@@ -241,7 +248,11 @@ BddTest().given('a SelectCollapse component', () => {
       })
 
       BddTest().then('it should not render groups without matching children', () => {
-        expect(wrapper.findAll('[data-testid="av-select-group-label"]')).toHaveLength(1)
+        expect(getGroupLabels()).toHaveLength(1)
+      })
+
+      BddTest().then('it should preserve the group ID after filtering', () => {
+        expect(getOption('2')?.props('groupId')).toBe('group-1')
       })
     })
   })
@@ -425,8 +436,12 @@ BddTest().given('a SelectCollapse component', () => {
         expect(updateModelValue).toHaveBeenCalledWith(['1', '2'])
       })
 
-      BddTest().then('it should render grouped options without the ungrouped class', () => {
-        expect(getOption('1')?.props('ungrouped')).toBeFalsy()
+      BddTest().then('it should forward the group ID to the checkbox', () => {
+        expect(getGroupCheckbox().attributes('data-group-id')).toBe('group-1')
+      })
+
+      BddTest().then('it should forward the group ID to grouped options', () => {
+        expect(getOption('1')?.props('groupId')).toBe('group-1')
       })
     })
 
@@ -514,6 +529,20 @@ BddTest().given('a SelectCollapse component', () => {
 
       BddTest().then('its checkbox should be disabled', () => {
         expect(getGroupCheckbox().props('disabled')).toBe(true)
+      })
+    })
+
+    BddTest().when('a group contains a disabled option', () => {
+      beforeEach(() => {
+        wrapper = mountComponent({
+          options: groupedOptions,
+          selected: groupedOptions[0].children,
+          modelValue: ['1', '2'],
+        })
+      })
+
+      BddTest().then('it should not include disabled options in its selectable children', () => {
+        expect(getOption('3')?.props('option').disabled).toBe(true)
       })
     })
   })
@@ -664,6 +693,10 @@ BddTest().given('a SelectCollapse component', () => {
         expect(updateModelValue).toHaveBeenCalledWith(['1'])
       })
 
+      BddTest().then('it should forward the group ID to the option', () => {
+        expect(getOption('1')?.props('groupId')).toBe('group-1')
+      })
+
       BddTest().then('it should close when the option emits select', async () => {
         await getOption('1')?.vm.$emit('select')
 
@@ -687,6 +720,25 @@ BddTest().given('a SelectCollapse component', () => {
 
       BddTest().then('it should keep only the newly selected option', () => {
         expect(updateModelValue).toHaveBeenCalledWith(['2'])
+      })
+    })
+
+    BddTest().when('an option is selected while its value is not in the updated values', () => {
+      beforeEach(() => {
+        wrapper = mountComponent(
+          {
+            multiple: false,
+            selected: defaultOptions[0],
+            modelValue: ['1'],
+          },
+          { 'onUpdate:modelValue': updateModelValue },
+        )
+
+        selectValues('2', ['1'])
+      })
+
+      BddTest().then('it should clear the selection', () => {
+        expect(updateModelValue).toHaveBeenCalledWith([])
       })
     })
   })
@@ -717,6 +769,34 @@ BddTest().given('a SelectCollapse component', () => {
 
       BddTest().then('it should still pass the selected value to the child option', () => {
         expect(getOption('1')?.props('modelValue')).toContain('1')
+      })
+    })
+
+    BddTest().when('the selected option is a single object', () => {
+      beforeEach(() => {
+        wrapper = mountComponent({
+          options: groupedOptions,
+          selected: groupedSelectedOptions[0],
+          modelValue: ['1'],
+        })
+      })
+
+      BddTest().then('it should pass the selected value to the child option', () => {
+        expect(getOption('1')?.props('modelValue')).toContain('1')
+      })
+    })
+
+    BddTest().when('no option is selected', () => {
+      beforeEach(() => {
+        wrapper = mountComponent({
+          options: groupedOptions,
+          selected: null,
+          modelValue: [],
+        })
+      })
+
+      BddTest().then('it should render unchecked group checkboxes', () => {
+        expect(getGroupCheckbox().props('modelValue')).toEqual([])
       })
     })
   })
