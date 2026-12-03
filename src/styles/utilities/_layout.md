@@ -1,6 +1,6 @@
 # Layout
 
-_Last updated: 2026-09-21_
+_Last updated: 2026-12-03_
 
 ## ✨ Introduction
 
@@ -29,6 +29,10 @@ This file contains layout-related utility classes for managing the overall struc
 | `.av-justify-{start\|center\|end\|between\|around\|evenly}` | Sets `justify-content`: `start` (`flex-start`), `center`, `end` (`flex-end`), `between` (`space-between`), `around` (`space-around`), `evenly` (`space-evenly`) | `--sm`, `--md`, `--lg`, `--xl` |
 | `.av-floating-{left\|right}` | `position: fixed` with specified position (`left` or `right`) and spacing | None |
 | `.av-sticky` | `position: sticky` | `--sm`, `--md`, `--lg`, `--xl` |
+| `.av-grid-auto-fill` | Creates a responsive grid layout with auto-filled columns of minimum width `var(--item-width)` | None |
+
+📝 Notes:
+- for `.av-grid-auto-fill`, the minimum width of the columns is determined by the CSS variable `--item-width` (default: 27rem), which can be set on the element or inherited from a parent element.
 
 ## 🎨 Some CSS results
 
@@ -358,6 +362,20 @@ This file contains layout-related utility classes for managing the overall struc
 }
 ```
 
+### Grid layout
+
+```css
+.av-grid-auto-fill {
+  --item-width: 27rem;
+
+  display: grid !important;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--item-width)), var(--item-width))
+  ) !important;
+}
+```
+
 ## 💡 Examples of use
 
 ```html
@@ -384,6 +402,21 @@ This file contains layout-related utility classes for managing the overall struc
 
     <!-- Floating button on the right -->
     <button class="av-floating-right">Floating Button</button>
+
+    <!-- Grid with auto-filled columns -->
+    <div class="av-grid-auto-fill">
+      <div>Grid Item 1</div>
+      <div>Grid Item 2</div>
+      <div>Grid Item 3</div>
+    </div>
+
+
+    <!-- Grid with auto-filled columns and custom item width -->
+    <div class="av-grid-auto-fill" style="--item-width: 15rem;">
+      <div>Grid Item 1</div>
+      <div>Grid Item 2</div>
+      <div>Grid Item 3</div>
+    </div>
   </div>
 </div>
 ```

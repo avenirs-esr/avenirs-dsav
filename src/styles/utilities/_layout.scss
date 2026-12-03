@@ -173,6 +173,18 @@ $float-positions: (
   position: sticky !important
 ));
 
+// === Grid layout classes ===
+// Ex: .av-grid-auto-fill
+@include ns("grid-auto-fill") {
+  --item-width: 27rem;
+
+  display: grid !important;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--item-width)), var(--item-width))
+  ) !important;
+}
+
 // === RESPONSIVE CLASSES ===
 
 // === Responsive containers ===
