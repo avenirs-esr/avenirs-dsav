@@ -17,7 +17,7 @@ const VueDatePickerStub = vi.hoisted(() => ({
     monthPicker: Boolean,
     timePicker: Boolean,
     weekPicker: Boolean,
-    range: Boolean,
+    range: [Boolean, Object],
     minDate: [Date, String, Number],
     maxDate: [Date, String, Number],
     disabled: Boolean,
@@ -275,7 +275,7 @@ BddTest().given('an AvDatePicker', () => {
 
       BddTest().then('it should forward range alongside the matching picker mode', () => {
         const datePicker = findDatePicker()
-        expect(datePicker.props('range')).toBe(true)
+        expect(datePicker.props('range')).toEqual(type === 'date' ? { partialRange: false } : true)
         expect(datePicker.props('monthPicker')).toBe(type === 'month')
         expect(datePicker.props('timePicker')).toBe(type === 'time')
         expect(datePicker.props('weekPicker')).toBe(type === 'week')

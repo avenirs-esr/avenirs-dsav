@@ -245,7 +245,7 @@ function onUpdate (value: AvDatePickerProps['modelValue']) {
         :model-value="modelValue"
         :month-picker="type === 'month'"
         :placeholder="placeholder"
-        :range="range"
+        :range="range === true && type === 'date' ? { partialRange: false } : range"
         :time-config="datePickerTimeConfig"
         :time-picker="type === 'time'"
         :ui="{
