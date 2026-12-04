@@ -8,6 +8,7 @@ const stories = [
   'Loading',
   'WithCustomCellSlot',
   'WithCustomEmptySlot',
+  'WithSubrows',
 ]
 
 testStories(component, title, stories)

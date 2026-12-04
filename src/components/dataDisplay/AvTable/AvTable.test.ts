@@ -1,5 +1,5 @@
 import type { VueWrapper } from '@vue/test-utils'
-import type { AvTableColumn } from '@/components/dataDisplay/AvTable/AvTable.vue'
+import type { AvTableColumn, AvTableRow } from '@/components/dataDisplay/AvTable/AvTable.vue'
 import { expect } from 'vitest'
 import AvTable from '@/components/dataDisplay/AvTable/AvTable.vue'
 import { BddTest, mountWithRouter } from '@/tests/utils'
@@ -169,6 +169,22 @@ BddTest().given('an AvTable component', () => {
       const cell = wrapper.find('.av-table__cell--body')
       expect(header.attributes('style')).toContain('text-align: center')
       expect(cell.attributes('style')).toContain('text-align: center')
+    })
+  })
+
+  BddTest().when('a row has isSubrow set to true', () => {
+    BddTest().then('only that row should have the subrow class', async () => {
+      const rowsWithSubrow: AvTableRow<User>[] = [
+        { id: '1', lastName: 'Dupont', firstName: 'Alice', status: 'Active' },
+        { id: '2', lastName: 'Martin', firstName: 'Bob', status: 'Inactive', isSubrow: true },
+      ]
+      wrapper = await mountWithRouter(AvTable, {
+        props: { columns, rows: rowsWithSubrow, rowKey: 'id' },
+      })
+      const bodyRows = wrapper.findAll('.av-table__row--body')
+      expect(bodyRows[0].classes()).not.toContain('av-table__row--subrow')
+      expect(bodyRows[1].classes()).toContain('av-table__row--subrow')
+      expect(bodyRows[1].find('td').classes()).toContain('av-table__cell--body')
     })
   })
 })

@@ -22,6 +22,7 @@ import AvTable from '@/components/dataDisplay/AvTable/AvTable.vue'
  *   <li><span class="b2-regular">A semantic <code>table</code> element with <code>caption</code>, <code>thead</code> and <code>tbody</code>.</span></li>
  *   <li><span class="b2-regular">Dynamic slots <code>cell(key)</code> and <code>header(key)</code> per column.</span></li>
  *   <li><span class="b2-regular">Customizable <code>loading</code> and <code>empty</code> states.</span></li>
+ *   <li><span class="b2-regular">Optional <code>isSubrow</code> field on a row to style it as a sub-row.</span></li>
  * </ul>
  */
 
@@ -128,4 +129,17 @@ export const WithCustomEmptySlot: StoryFn<StoryArgs> = args => ({
 })
 WithCustomEmptySlot.args = {
   rows: [],
+}
+
+export const WithSubrows = Template.bind({})
+WithSubrows.args = {
+  caption: 'Users with sub-rows',
+  rows: [
+    { id: '1', lastName: 'Dupont', firstName: 'Alice', status: 'Active' },
+    { id: '1-1', lastName: 'Dupont', firstName: 'Léa', status: 'Active', isSubrow: true },
+    { id: '1-2', lastName: 'Dupont', firstName: 'Hugo', status: 'Inactive', isSubrow: true },
+    { id: '2', lastName: 'Martin', firstName: 'Bob', status: 'Inactive' },
+    { id: '3', lastName: 'Bernard', firstName: 'Camille', status: 'Active' },
+    { id: '3-1', lastName: 'Bernard', firstName: 'Jules', status: 'Active', isSubrow: true },
+  ],
 }
