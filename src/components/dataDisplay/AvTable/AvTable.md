@@ -24,6 +24,14 @@ The `AvTable` consists of:
 | `caption` | `string` | | | Accessible table caption |
 | `textAlign` | `'start' \| 'center' \| 'end'` | `'start'` | | Horizontal text alignment in all cells |
 
+### Row fields
+
+Each item of `rows` can optionally carry these fields:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `isSubrow` | `boolean` | Styles the row as a sub-row (no top border) |
+
 ## 🔊 Events
 
 None.

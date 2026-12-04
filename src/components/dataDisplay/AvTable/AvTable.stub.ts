@@ -32,6 +32,7 @@ export const AvTableStub = defineComponent({
             v-for="(row, index) in rows"
             :key="row[rowKey]"
             class="av-table__row av-table__row--body"
+            :class="{ 'av-table__row--subrow': row.isSubrow === true }"
             @click="$emit('rowClick', row, index)"
           >
             <td

@@ -20,9 +20,11 @@ export interface AvTableColumn<T> {
   width?: string
 }
 
+export type AvTableRow<T extends object = object> = T & { isSubrow?: boolean }
+
 export interface AvTableProps<T extends object> {
   columns: AvTableColumn<T>[]
-  rows: T[]
+  rows: AvTableRow<T>[]
   rowKey: keyof T & string
   loading?: boolean
   caption?: string
@@ -59,6 +61,10 @@ const tableColumns = computed(() =>
     })
   )
 )
+
+function isSubrow (row: TRow): boolean {
+  return 'isSubrow' in row && row.isSubrow === true
+}
 
 const table = useVueTable<TRow>({
   get data () { return rows },
@@ -165,6 +171,7 @@ const table = useVueTable<TRow>({
             v-for="row in table.getRowModel().rows"
             :key="(row.original[rowKey] as string)"
             class="av-table__row av-table__row--body"
+            :class="{ 'av-table__row--subrow': isSubrow(row.original) }"
           >
             <td
               v-for="cell in row.getVisibleCells()"
@@ -220,6 +227,10 @@ const table = useVueTable<TRow>({
       &:hover {
         background-color: var(--surface-background);
       }
+    }
+
+    &--subrow {
+      border-top: none !important;
     }
 
     &--empty,
