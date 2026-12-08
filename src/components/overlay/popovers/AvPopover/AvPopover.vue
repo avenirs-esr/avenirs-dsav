@@ -44,7 +44,21 @@ defineSlots<{
 const triggerRef = ref<HTMLElement | null>(null)
 const popoverRef = ref<HTMLElement | null>(null)
 
-const { showPopover, popoverPosition, togglePopover, closePopover } = usePopover(triggerRef, popoverRef)
+const {
+  showPopover,
+  popoverPosition,
+  popoverMaxHeight,
+  isPositioned,
+  togglePopover,
+  closePopover
+} = usePopover(triggerRef, popoverRef)
+
+const popoverStyle = computed(() => ({
+  top: `${popoverPosition.value.top}rem`,
+  left: `${popoverPosition.value.left}rem`,
+  maxHeight: popoverMaxHeight.value === null ? undefined : `${popoverMaxHeight.value}rem`,
+  visibility: isPositioned.value ? undefined : 'hidden' as const
+}))
 const { initializeFocusTrap, cleanupFocusTrap } = useFocusTrap(popoverRef, closePopover)
 
 function setTriggerRef (el: Element | ComponentPublicInstance | null) {
@@ -70,13 +84,16 @@ function setTriggerRef (el: Element | ComponentPublicInstance | null) {
 
 defineExpose({ setTriggerRef, triggerRef })
 
-watch(showPopover, async (isOpen) => {
-  if (isOpen) {
+watch([showPopover, isPositioned], async ([isOpen, positioned], [wasOpen, wasPositioned]) => {
+  if (!isOpen) {
+    if (wasOpen) {
+      cleanupFocusTrap()
+    }
+    return
+  }
+  if (positioned && !(wasOpen && wasPositioned)) {
     await nextTick()
     initializeFocusTrap()
-  }
-  else {
-    cleanupFocusTrap()
   }
 })
 
@@ -104,8 +121,8 @@ onBeforeUnmount(() => {
         role="dialog"
         aria-modal="false"
         tabindex="-1"
-        class="av-popover av-radius-lg"
-        :style="`top: ${popoverPosition.top}rem; left: ${popoverPosition.left}rem;`"
+        class="av-popover av-radius-lg av-col"
+        :style="popoverStyle"
         @keydown.esc.prevent="closePopover"
       >
         <slot
@@ -129,6 +146,9 @@ onBeforeUnmount(() => {
   box-shadow: 0 var(--spacing-xxs) var(--spacing-xs) rgba(0, 0, 0, 0.15);
   z-index: 9999;
   width: v-bind('width');
+  max-width: calc(100dvw - 2rem);
+  max-width: calc(100vw - 2rem);
+  overflow: auto;
   padding: v-bind('padding');
   animation: fadeIn 0.2s ease;
 }
