@@ -228,7 +228,7 @@ defineExpose({
 
 <template>
   <div
-    class="av-card av-col av-p-sm av-justify-start av-wrap-anywhere"
+    class="av-card av-col av-p-sm av-justify-start"
     :class="{
       'av-card--collapsible': collapsible,
       'av-card--hovering-interactive': isHoveringInteractive,
