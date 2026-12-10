@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { ComputedRef } from 'vue'
 import AvTag from '@/components/badges/AvTag/AvTag.vue'
-import { MDI_ICONS } from '@/tokens'
 import { removeDuplicates } from '@/utils'
 
 /**
@@ -138,10 +137,6 @@ function toggleOption (option: AvTagPickerOption): void {
   }
 }
 
-function getIcon (option: AvTagPickerOption): string | undefined {
-  return isOptionSelected(option) ? MDI_ICONS.CHECK : undefined
-}
-
 function getDisabled (option: AvTagPickerOption): boolean {
   return isOptionSelected(option) && !multiple
 }
@@ -152,7 +147,7 @@ watch(() => selected, (newSelected) => {
 </script>
 
 <template>
-  <div class="av-tag-picker av-row av-gap-xs">
+  <div class="av-tag-picker av-col av-row--md av-gap-xs">
     <span
       v-if="label"
       class="av-tag-picker__label av-row av-align-center av-text-text2"
@@ -161,53 +156,21 @@ watch(() => selected, (newSelected) => {
       {{ label }}
     </span>
 
-    <div
-      v-for="option in renderedOptions"
-      :key="option.value"
-      class="tag-wrapper av-row av-flex-fill"
-      data-testid="av-tag-picker"
-      :data-option="option.value"
-    >
-      <AvTag
-        class="av-row av-align-center av-justify-center av-flex-fill av-py-xxs av-px-xs av-radius-md av-no-before av-no-after av-border-width-sm av-border-style-solid"
-        :class="{
-          'av-tag--selected': isOptionSelected(option),
-          'av-tag--disabled': getDisabled(option),
-        }"
-        :label="option.label"
-        :icon="getIcon(option)"
-        :disabled="getDisabled(option)"
-        selectable
-        :selected="isOptionSelected(option)"
-        @select="() => toggleOption(option)"
-      />
+    <div class="av-row av-wrap av-gap-xs">
+      <div
+        v-for="option in renderedOptions"
+        :key="option.value"
+        data-testid="av-tag-picker"
+        :data-option="option.value"
+      >
+        <AvTag
+          :label="option.label"
+          :disabled="getDisabled(option)"
+          selectable
+          :selected="isOptionSelected(option)"
+          @select="() => toggleOption(option)"
+        />
+      </div>
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-:deep() {
-  .av-tag {
-    border-color: var(--divider);
-    color: var(--color-primary-text) !important;
-    background: var(--color-primary-bg) !important;
-    text-align: center !important;
-
-    &:hover, &:focus {
-      border-color: var(--color-primary-hover-bg);
-      color: var(--color-primary-hover-text) !important;
-      background: var(--color-primary-hover-bg) !important;
-    }
-
-    &--selected {
-      border-color: var(--color-primary-bg-flat);
-      color: var(--color-primary-text-flat) !important;
-      background: var(--color-primary-bg-flat) !important;
-    }
-
-    &--disabled {
-      pointer-events: none;
-    }
-  }
-}
-</style>

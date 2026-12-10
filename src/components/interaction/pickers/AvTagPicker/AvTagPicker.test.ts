@@ -2,25 +2,22 @@ import type { VueWrapper } from '@vue/test-utils'
 import type { AvTagPickerOption, AvTagPickerProps } from '@/components/interaction/pickers/AvTagPicker/AvTagPicker.vue'
 import { mount } from '@vue/test-utils'
 import { beforeEach, expect, vi } from 'vitest'
+import { AvTagStub } from '@/components/badges/AvTag/AvTag.stub'
 import AvTagPicker from '@/components/interaction/pickers/AvTagPicker/AvTagPicker.vue'
 import { BddTest } from '@/tests/utils'
 
 BddTest().given('an AvTagPicker', () => {
   let wrapper: VueWrapper<InstanceType<typeof AvTagPicker>>
 
-  const stubs = {
-    AvTag: {
-      name: 'AvTag',
-      props: ['label', 'icon', 'selected', 'disabled'],
-      template: `<button @click="$emit('select')"><slot /></button>`
-    }
-  }
+  const stubs = { AvTag: AvTagStub }
 
   const mockOptions: AvTagPickerOption[] = [
     { label: 'Option 1', value: '1' },
     { label: 'Option 2', value: '2' },
     { label: 'Option 3', value: '3' }
   ]
+
+  const getTags = () => wrapper.findAllComponents(AvTagStub)
 
   BddTest().and('without label', () => {
     beforeEach(() => {
@@ -82,7 +79,7 @@ BddTest().given('an AvTagPicker', () => {
 
     BddTest().when('an option is selected', () => {
       beforeEach(async () => {
-        const tags = wrapper.findAllComponents({ name: 'AvTag' })
+        const tags = getTags()
         await tags[1].trigger('select')
         await wrapper.vm.$nextTick()
       })
@@ -92,13 +89,13 @@ BddTest().given('an AvTagPicker', () => {
       })
 
       BddTest().then('it should mark selected option as selected and disabled', () => {
-        const tags = wrapper.findAllComponents({ name: 'AvTag' })
-        expect(tags[0].classes()).not.toContain('av-tag--selected')
-        expect(tags[0].classes()).not.toContain('av-tag--disabled')
-        expect(tags[1].classes()).toContain('av-tag--selected')
-        expect(tags[1].classes()).toContain('av-tag--disabled')
-        expect(tags[2].classes()).not.toContain('av-tag--selected')
-        expect(tags[2].classes()).not.toContain('av-tag--disabled')
+        const tags = getTags()
+        expect(tags[0].props('selected')).toBe(false)
+        expect(tags[0].props('disabled')).toBe(false)
+        expect(tags[1].props('selected')).toBe(true)
+        expect(tags[1].props('disabled')).toBe(true)
+        expect(tags[2].props('selected')).toBe(false)
+        expect(tags[2].props('disabled')).toBe(false)
       })
     })
 
@@ -115,25 +112,25 @@ BddTest().given('an AvTagPicker', () => {
           global: { stubs }
         })
 
-        const tags = wrapper.findAllComponents({ name: 'AvTag' })
+        const tags = getTags()
         await tags[0].trigger('select')
         await wrapper.vm.$nextTick()
       })
 
       BddTest().when('another option is selected', () => {
         beforeEach(async () => {
-          const tags = wrapper.findAllComponents({ name: 'AvTag' })
+          const tags = getTags()
           await tags[1].trigger('select')
           await wrapper.vm.$nextTick()
         })
 
         BddTest().then('it should deselect the previous option and select the new one', () => {
           expect(handleSelectChange).toHaveBeenLastCalledWith(mockOptions[1])
-          const tags = wrapper.findAllComponents({ name: 'AvTag' })
-          expect(tags[0].classes()).not.toContain('av-tag--selected')
-          expect(tags[0].classes()).not.toContain('av-tag--disabled')
-          expect(tags[1].classes()).toContain('av-tag--selected')
-          expect(tags[1].classes()).toContain('av-tag--disabled')
+          const tags = getTags()
+          expect(tags[0].props('selected')).toBe(false)
+          expect(tags[0].props('disabled')).toBe(false)
+          expect(tags[1].props('selected')).toBe(true)
+          expect(tags[1].props('disabled')).toBe(true)
         })
       })
     })
@@ -157,7 +154,7 @@ BddTest().given('an AvTagPicker', () => {
 
     BddTest().when('first option is selected', () => {
       beforeEach(async () => {
-        const tags = wrapper.findAllComponents({ name: 'AvTag' })
+        const tags = getTags()
         await tags[0].trigger('select')
         await wrapper.vm.$nextTick()
       })
@@ -167,15 +164,15 @@ BddTest().given('an AvTagPicker', () => {
       })
 
       BddTest().then('it should mark first option as selected but not disabled', () => {
-        const tags = wrapper.findAllComponents({ name: 'AvTag' })
-        expect(tags[0].classes()).toContain('av-tag--selected')
-        expect(tags[0].classes()).not.toContain('av-tag--disabled')
-        expect(tags[1].classes()).not.toContain('av-tag--selected')
+        const tags = getTags()
+        expect(tags[0].props('selected')).toBe(true)
+        expect(tags[0].props('disabled')).toBe(false)
+        expect(tags[1].props('selected')).toBe(false)
       })
 
       BddTest().when('when second option is selected', () => {
         beforeEach(async () => {
-          const tags = wrapper.findAllComponents({ name: 'AvTag' })
+          const tags = getTags()
           await tags[1].trigger('select')
           await wrapper.vm.$nextTick()
         })
@@ -185,11 +182,11 @@ BddTest().given('an AvTagPicker', () => {
         })
 
         BddTest().then('both options should be selected but not disabled', () => {
-          const tags = wrapper.findAllComponents({ name: 'AvTag' })
-          expect(tags[0].classes()).toContain('av-tag--selected')
-          expect(tags[0].classes()).not.toContain('av-tag--disabled')
-          expect(tags[1].classes()).toContain('av-tag--selected')
-          expect(tags[1].classes()).not.toContain('av-tag--disabled')
+          const tags = getTags()
+          expect(tags[0].props('selected')).toBe(true)
+          expect(tags[0].props('disabled')).toBe(false)
+          expect(tags[1].props('selected')).toBe(true)
+          expect(tags[1].props('disabled')).toBe(false)
         })
       })
     })
@@ -209,7 +206,7 @@ BddTest().given('an AvTagPicker', () => {
           global: { stubs }
         })
 
-        const tags = wrapper.findAllComponents({ name: 'AvTag' })
+        const tags = getTags()
         await tags[0].trigger('select')
         await wrapper.vm.$nextTick()
         await tags[1].trigger('select')
@@ -218,18 +215,18 @@ BddTest().given('an AvTagPicker', () => {
 
       BddTest().when('second option is clicked again', () => {
         beforeEach(async () => {
-          const tags = wrapper.findAllComponents({ name: 'AvTag' })
+          const tags = getTags()
           await tags[1].trigger('select')
           await wrapper.vm.$nextTick()
         })
 
         BddTest().then('it should deselect the second option', () => {
           expect(handleSelectChange).toHaveBeenLastCalledWith([mockOptions[0]])
-          const tags = wrapper.findAllComponents({ name: 'AvTag' })
-          expect(tags[0].classes()).toContain('av-tag--selected')
-          expect(tags[0].classes()).not.toContain('av-tag--disabled')
-          expect(tags[1].classes()).not.toContain('av-tag--selected')
-          expect(tags[1].classes()).not.toContain('av-tag--disabled')
+          const tags = getTags()
+          expect(tags[0].props('selected')).toBe(true)
+          expect(tags[0].props('disabled')).toBe(false)
+          expect(tags[1].props('selected')).toBe(false)
+          expect(tags[1].props('disabled')).toBe(false)
         })
       })
     })
@@ -240,7 +237,8 @@ BddTest().given('an AvTagPicker', () => {
         const handleSelectChange = vi.fn()
         const props: AvTagPickerProps = {
           options: mockOptions,
-          selected: selectedOption,
+          selected: [selectedOption],
+          multiple: true,
           handleSelectChange
         }
 
@@ -252,9 +250,11 @@ BddTest().given('an AvTagPicker', () => {
 
       BddTest().when('the component is mounted', () => {
         BddTest().then('it should display the selected option as selected', () => {
-          const tags = wrapper.findAllComponents({ name: 'AvTag' })
-          expect(tags[0].classes()).toContain('av-tag--selected')
-          expect(tags[1].classes()).not.toContain('av-tag--selected')
+          const tags = getTags()
+          expect(tags[0].props('selected')).toBe(true)
+          expect(tags[0].props('disabled')).toBe(false)
+          expect(tags[1].props('selected')).toBe(false)
+          expect(tags[1].props('disabled')).toBe(false)
         })
       })
     })
@@ -278,10 +278,13 @@ BddTest().given('an AvTagPicker', () => {
 
       BddTest().when('the component is mounted', () => {
         BddTest().then('it should display the selected options as selected', () => {
-          const tags = wrapper.findAllComponents({ name: 'AvTag' })
-          expect(tags[0].classes()).toContain('av-tag--selected')
-          expect(tags[1].classes()).not.toContain('av-tag--selected')
-          expect(tags[2].classes()).toContain('av-tag--selected')
+          const tags = getTags()
+          expect(tags[0].props('selected')).toBe(true)
+          expect(tags[0].props('disabled')).toBe(false)
+          expect(tags[1].props('selected')).toBe(false)
+          expect(tags[1].props('disabled')).toBe(false)
+          expect(tags[2].props('selected')).toBe(true)
+          expect(tags[2].props('disabled')).toBe(false)
         })
       })
     })
