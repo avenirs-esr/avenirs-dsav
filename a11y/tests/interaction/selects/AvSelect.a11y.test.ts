@@ -5,6 +5,8 @@ const title = 'Components/Interaction/Selects/AvSelect'
 const stories = [
   'Default',
   'Multiple',
+  'Error',
+  'Success',
   'Dense',
   'DenseMultiple',
   'OptionsWithIcon',

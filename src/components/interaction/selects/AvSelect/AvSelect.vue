@@ -138,6 +138,10 @@ export interface AvSelectProps extends AvInteractiveProps {
   prefixIcon?: string
 }
 
+defineOptions({
+  inheritAttrs: false,
+})
+
 const {
   disabled,
   disabledTooltip,
@@ -291,86 +295,90 @@ const styleVars = computed(() => ({
 </script>
 
 <template>
-  <div
-    ref="group"
-    class="av-select-group"
-    :class="{ [`av-select-group--${messageType}`]: message }"
-  >
-    <label
-      :class="finalLabelClass"
-      :for="realId"
+  <div class="av-col av-gap-xxs av-select">
+    <div
+      ref="group"
+      v-bind="$attrs"
+      class="av-select-group"
+      :class="{ [`av-select-group--${messageType}`]: message }"
     >
-      <span class="b2-light">{{ label }}</span>
+      <label
+        :class="finalLabelClass"
+        :for="realId"
+      >
+        <span class="b2-light">{{ label }}</span>
 
-      <span
-        v-if="required"
-        class="required"
+        <span
+          v-if="required"
+          class="required"
+        />
+
+        <span
+          v-if="hint"
+          class="av-hint-text"
+        >
+          {{ hint }}
+        </span>
+      </label>
+
+      <AvButton
+        :id="realId"
+        ref="host"
+        type="button"
+        variant="OUTLINED"
+        data-testid="av-select"
+        v-bind="$attrs"
+        :label="title"
+        :icon="prefixIcon"
+        class="av-select av-justify-between"
+        :disabled="disabled"
+        :disabled-tooltip="disabledTooltip"
+        :aria-expanded="isVisible"
+        :aria-controls="`${realId}-collapse`"
+        :class="{
+          'av-select--is-open': isVisible,
+          'av-select--dense': dense,
+          'av-select--unselected': !isSelected,
+          'av-select--selected': isSelected,
+        }"
+        no-sentence-case
+        :size="dense ? 'MD' : 'LG'"
+        :style="styleVars"
+        @click="handleClick"
       />
 
-      <span
-        v-if="hint"
-        class="av-hint-text"
-      >
-        {{ hint }}
-      </span>
-    </label>
+      <SelectCollapse
+        :id="realId"
+        v-model="computedModelValue"
+        :hint="collapseHint"
+        :is-visible="isVisible"
+        :select-all="multiple && selectAll"
+        :select-all-label="selectAllLabel"
+        :search="search"
+        :search-placeholder="searchPlaceholder"
+        :options="options"
+        :selected="selectedOptionsForCollapse"
+        :max-height="collapseMaxHeight"
+        :teleport="teleport"
+        :anchor="group"
+        :multiple="multiple"
+        :required="required"
+        @close="close"
+      />
+    </div>
 
-    <AvButton
-      :id="realId"
-      ref="host"
-      type="button"
-      variant="OUTLINED"
-      data-testid="av-select"
-      v-bind="$attrs"
-      :label="title"
-      :icon="prefixIcon"
-      class="av-select av-justify-between"
-      :disabled="disabled"
-      :disabled-tooltip="disabledTooltip"
-      :aria-expanded="isVisible"
-      :aria-controls="`${realId}-collapse`"
-      :class="{
-        'av-select--is-open': isVisible,
-        'av-select--dense': dense,
-        'av-select--unselected': !isSelected,
-        'av-select--selected': isSelected,
-      }"
-      no-sentence-case
-      :size="dense ? 'MD' : 'LG'"
-      :style="styleVars"
-      @click="handleClick"
-    />
-
-    <SelectCollapse
-      :id="realId"
-      v-model="computedModelValue"
-      :hint="collapseHint"
-      :is-visible="isVisible"
-      :select-all="multiple && selectAll"
-      :select-all-label="selectAllLabel"
-      :search="search"
-      :search-placeholder="searchPlaceholder"
-      :options="options"
-      :selected="selectedOptionsForCollapse"
-      :max-height="collapseMaxHeight"
-      :teleport="teleport"
-      :anchor="group"
-      :multiple="multiple"
-      :required="required"
-      @close="close"
+    <AvMessage
+      :message-id="`select-${messageType}-desc-${messageType}`"
+      :type="messageType"
+      :message="message"
     />
   </div>
-
-  <AvMessage
-    :message-id="`select-${messageType}-desc-${messageType}`"
-    :type="messageType"
-    :message="message"
-  />
 </template>
 
 <style lang="scss" scoped>
 @use '@/styles/utilities/_text.scss';
 
+.av-select,
 .av-select-group {
   width: v-bind('width');
   max-width: 100%;
