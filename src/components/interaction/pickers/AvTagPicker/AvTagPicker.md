@@ -28,6 +28,7 @@ Each tag can display:
 | `options` | `AvTagPickerOption[]` | | ✅ | List of options available in the picker. |
 | `label` | `string` | `undefined` | | Label displayed above the picker. |
 | `labelTypographyClass` | `string` | `'b2-regular'` | | Typography class applied to the label. |
+| `flexFill` | `boolean` | `false` | | Determines if the options should flexibly fill the available space. |
 | `multiple` | `boolean` | `false` | | Enables multiple selection mode when `true`. |
 | `selected` (single mode) | `string` | First option value | | Value of the selected option. |
 | `selected` (multiple mode) | `string[]` | First option value in an array | | Values of the selected options. |

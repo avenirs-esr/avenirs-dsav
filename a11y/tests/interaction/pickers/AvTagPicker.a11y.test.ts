@@ -4,6 +4,7 @@ const component = 'AvTagPicker'
 const title = 'Components/Interaction/Pickers/AvTagPicker'
 const stories = [
   'Default',
+  'FlexFill',
   'Multiple',
 ]
 

@@ -33,16 +33,16 @@ interface AvTagPickerBaseProps {
   label?: string
 
   /**
-   * Label color.
-   * @default 'var(--text2)'
-   */
-  labelColor?: string
-
-  /**
    * Typography class applied to label.
    * @default 'b2-regular'
    */
   labelTypographyClass?: string
+
+  /**
+   * Determines if the options should flexibly fill the available space.
+   * @default false
+   */
+  flexFill?: boolean
 }
 
 /**
@@ -99,6 +99,7 @@ const {
   multiple,
   options,
   selected,
+  flexFill = false,
   handleSelectChange,
 } = defineProps<AvTagPickerProps>()
 
@@ -156,7 +157,28 @@ watch(() => selected, (newSelected) => {
       {{ label }}
     </span>
 
-    <div class="av-row av-wrap av-gap-xs">
+    <template v-if="flexFill">
+      <div
+        v-for="option in renderedOptions"
+        :key="option.value"
+        class="av-row av-flex-fill"
+        data-testid="av-tag-picker"
+        :data-option="option.value"
+      >
+        <AvTag
+          class="av-row av-align-center av-justify-center av-flex-fill"
+          :label="option.label"
+          :disabled="getDisabled(option)"
+          selectable
+          :selected="isOptionSelected(option)"
+          @select="() => toggleOption(option)"
+        />
+      </div>
+    </template>
+    <div
+      v-else
+      class="av-row av-wrap av-gap-xs"
+    >
       <div
         v-for="option in renderedOptions"
         :key="option.value"

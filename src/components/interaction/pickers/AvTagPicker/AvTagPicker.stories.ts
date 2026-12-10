@@ -59,6 +59,10 @@ const meta = {
       type: { name: 'boolean' },
       control: 'boolean',
     },
+    flexFill: {
+      type: { name: 'boolean' },
+      control: 'boolean',
+    },
     selected: {
       type: { name: 'AvTagPickerOption | AvTagPickerOption[]' },
       control: false,
@@ -89,6 +93,20 @@ Default.args = {
   label: 'Pick one:',
   labelTypographyClass: 'b2-regular',
   multiple: false,
+  options: [
+    { label: 'Option A', value: 'a' },
+    { label: 'Option B', value: 'b' },
+    { label: 'Option C', value: 'c' },
+  ],
+  selected: 'b',
+}
+
+export const FlexFill = Template.bind({})
+FlexFill.args = {
+  label: 'Pick one:',
+  labelTypographyClass: 'b2-regular',
+  multiple: false,
+  flexFill: true,
   options: [
     { label: 'Option A', value: 'a' },
     { label: 'Option B', value: 'b' },
