@@ -137,8 +137,9 @@ function handleClick () {
   }
 
   &[aria-pressed='true'] {
-    color: var(--other-background-base);
-    background-color: var(--dark-background-primary1);
+    color: var(--color-primary-text-flat);
+    background-color: var(--color-primary-bg-flat);
+    border: 1px solid var(--color-primary-text);
     position: relative;
 
     &::after,
@@ -177,14 +178,14 @@ function handleClick () {
 button.av-tag:not([disabled]) {
   background-color: var(--color-primary-bg-flat);
   color: var(--color-primary-text-flat);
+  border: 1px solid var(--color-primary-text);
 
   &:not([aria-pressed='true']) {
     background-color: var(--color-primary-bg);
     color: var(--color-primary-text);
-    border: 1px solid var(--color-primary-text);
   }
 
-  &:hover {
+  &:hover, &:focus {
     background-color: var(--color-primary-hover-bg);
     color: var(--color-primary-hover-text);
   }
