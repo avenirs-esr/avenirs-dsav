@@ -1,5 +1,5 @@
 import type { VueWrapper } from '@vue/test-utils'
-import type { AvTagPickerOption, AvTagPickerProps } from '@/components/interaction/pickers/AvTagPicker/AvTagPicker.vue'
+import type { AvTagPickerMultipleProps, AvTagPickerOption, AvTagPickerSingleProps } from '@/components/interaction/pickers/AvTagPicker/AvTagPicker.vue'
 import { mount } from '@vue/test-utils'
 import { beforeEach, expect, vi } from 'vitest'
 import { AvTagStub } from '@/components/badges/AvTag/AvTag.stub'
@@ -19,20 +19,31 @@ BddTest().given('an AvTagPicker', () => {
 
   const getTags = () => wrapper.findAllComponents(AvTagStub)
 
+  function mountSingleMode (props: AvTagPickerSingleProps): void {
+    wrapper = mount(AvTagPicker, {
+      props,
+      global: { stubs }
+    })
+  }
+
+  function mountMultipleMode (props: AvTagPickerMultipleProps): void {
+    wrapper = mount(AvTagPicker, {
+      props,
+      global: { stubs }
+    })
+  }
+
   BddTest().and('without label', () => {
     beforeEach(() => {
-      const props: AvTagPickerProps = {
+      mountSingleMode({
         options: mockOptions,
         handleSelectChange: vi.fn()
-      }
-
-      wrapper = mount(AvTagPicker, { props })
+      })
     })
 
     BddTest().when('the component is mounted', () => {
-      BddTest().then('it should not render label', () => {
-        const label = wrapper.find('.av-tag-picker__label')
-        expect(label.exists()).toBe(false)
+      BddTest().then('it should not render a label', () => {
+        expect(wrapper.find('.av-tag-picker__label').exists()).toBe(false)
       })
     })
   })
@@ -41,22 +52,108 @@ BddTest().given('an AvTagPicker', () => {
     const testLabel = 'Test Label'
 
     beforeEach(() => {
-      const props: AvTagPickerProps = {
+      mountSingleMode({
         label: testLabel,
         options: mockOptions,
         handleSelectChange: vi.fn()
-      }
-
-      wrapper = mount(AvTagPicker, {
-        props
       })
     })
 
     BddTest().when('the component is mounted', () => {
-      BddTest().then('it should render given label', () => {
+      BddTest().then('it should render the given label', () => {
         const label = wrapper.find('.av-tag-picker__label')
+
         expect(label.exists()).toBe(true)
-        expect(label.text()).toContain(testLabel)
+        expect(label.text()).toBe(testLabel)
+      })
+    })
+  })
+
+  BddTest().and('with custom label typography', () => {
+    beforeEach(() => {
+      mountSingleMode({
+        label: 'Test Label',
+        labelTypographyClass: 'b1-bold',
+        options: mockOptions,
+        handleSelectChange: vi.fn()
+      })
+    })
+
+    BddTest().when('the component is mounted', () => {
+      BddTest().then('it should apply the given typography class', () => {
+        expect(wrapper.find('.av-tag-picker__label').classes()).toContain('b1-bold')
+      })
+    })
+  })
+
+  BddTest().and('with flexFill disabled', () => {
+    beforeEach(() => {
+      mountSingleMode({
+        options: mockOptions,
+        handleSelectChange: vi.fn()
+      })
+    })
+
+    BddTest().when('the component is mounted', () => {
+      BddTest().then('it should render options inside a wrapping container', () => {
+        const container = wrapper.find('.av-row.av-wrap.av-gap-xs')
+
+        expect(container.exists()).toBe(true)
+        expect(container.findAll('[data-testid="av-tag-picker"]')).toHaveLength(3)
+      })
+
+      BddTest().then('it should not render flex-fill containers', () => {
+        expect(wrapper.findAll('.av-flex-fill')).toHaveLength(0)
+      })
+    })
+  })
+
+  BddTest().and('with flexFill enabled', () => {
+    beforeEach(() => {
+      mountSingleMode({
+        options: mockOptions,
+        flexFill: true,
+        handleSelectChange: vi.fn()
+      })
+    })
+
+    BddTest().when('the component is mounted', () => {
+      BddTest().then('it should render each option inside a flex-fill container', () => {
+        const containers = wrapper.findAll('[data-testid="av-tag-picker"]')
+
+        expect(containers).toHaveLength(3)
+        containers.forEach((container) => {
+          expect(container.classes()).toContain('av-flex-fill')
+        })
+      })
+
+      BddTest().then('it should apply flex-fill to each tag', () => {
+        getTags().forEach((tag) => {
+          expect(tag.classes()).toContain('av-flex-fill')
+        })
+      })
+    })
+  })
+
+  BddTest().and('with duplicated options', () => {
+    beforeEach(() => {
+      mountSingleMode({
+        options: [
+          ...mockOptions,
+          mockOptions[0],
+          mockOptions[0]
+        ],
+        handleSelectChange: vi.fn()
+      })
+    })
+
+    BddTest().when('the component is mounted', () => {
+      BddTest().then('it should render each option only once', () => {
+        expect(getTags()).toHaveLength(3)
+      })
+
+      BddTest().then('it should render the duplicated reference only once', () => {
+        expect(getTags().filter(tag => tag.props('label') === 'Option 1')).toHaveLength(1)
       })
     })
   })
@@ -65,72 +162,79 @@ BddTest().given('an AvTagPicker', () => {
     const handleSelectChange = vi.fn()
 
     beforeEach(() => {
-      const props: AvTagPickerProps = {
+      handleSelectChange.mockClear()
+
+      mountSingleMode({
         options: mockOptions,
         handleSelectChange,
         multiple: false
-      }
+      })
+    })
 
-      wrapper = mount(AvTagPicker, {
-        props,
-        global: { stubs }
+    BddTest().when('the component is mounted without a selected option', () => {
+      BddTest().then('it should select the first option by default', () => {
+        const tags = getTags()
+
+        expect(tags[0].props('selected')).toBe(true)
+        expect(tags[0].props('disabled')).toBe(true)
+        expect(tags[1].props('selected')).toBe(false)
+        expect(tags[1].props('disabled')).toBe(false)
       })
     })
 
     BddTest().when('an option is selected', () => {
       beforeEach(async () => {
-        const tags = getTags()
-        await tags[1].trigger('select')
-        await wrapper.vm.$nextTick()
+        await getTags()[1].trigger('select')
       })
 
-      BddTest().then('it should call handleSelectChange with selected option', () => {
+      BddTest().then('it should call handleSelectChange with the selected option', () => {
         expect(handleSelectChange).toHaveBeenCalledWith(mockOptions[1])
       })
 
-      BddTest().then('it should mark selected option as selected and disabled', () => {
+      BddTest().then('it should select and disable the new option', () => {
         const tags = getTags()
+
         expect(tags[0].props('selected')).toBe(false)
         expect(tags[0].props('disabled')).toBe(false)
         expect(tags[1].props('selected')).toBe(true)
         expect(tags[1].props('disabled')).toBe(true)
-        expect(tags[2].props('selected')).toBe(false)
-        expect(tags[2].props('disabled')).toBe(false)
       })
     })
 
-    BddTest().and('with first option selected', () => {
-      beforeEach(async () => {
-        const props: AvTagPickerProps = {
+    BddTest().and('with an explicitly selected option', () => {
+      beforeEach(() => {
+        mountSingleMode({
           options: mockOptions,
+          selected: mockOptions[2].value,
           handleSelectChange,
           multiple: false
-        }
-
-        wrapper = mount(AvTagPicker, {
-          props,
-          global: { stubs }
         })
-
-        const tags = getTags()
-        await tags[0].trigger('select')
-        await wrapper.vm.$nextTick()
       })
 
-      BddTest().when('another option is selected', () => {
-        beforeEach(async () => {
+      BddTest().when('the component is mounted', () => {
+        BddTest().then('it should select the given option', () => {
           const tags = getTags()
-          await tags[1].trigger('select')
-          await wrapper.vm.$nextTick()
-        })
 
-        BddTest().then('it should deselect the previous option and select the new one', () => {
-          expect(handleSelectChange).toHaveBeenLastCalledWith(mockOptions[1])
-          const tags = getTags()
           expect(tags[0].props('selected')).toBe(false)
-          expect(tags[0].props('disabled')).toBe(false)
-          expect(tags[1].props('selected')).toBe(true)
-          expect(tags[1].props('disabled')).toBe(true)
+          expect(tags[1].props('selected')).toBe(false)
+          expect(tags[2].props('selected')).toBe(true)
+          expect(tags[2].props('disabled')).toBe(true)
+        })
+      })
+    })
+
+    BddTest().and('with no available options', () => {
+      beforeEach(() => {
+        mountSingleMode({
+          options: [],
+          handleSelectChange,
+          multiple: false
+        })
+      })
+
+      BddTest().when('the component is mounted', () => {
+        BddTest().then('it should not select any option', () => {
+          expect(getTags()).toHaveLength(0)
         })
       })
     })
@@ -140,152 +244,140 @@ BddTest().given('an AvTagPicker', () => {
     const handleSelectChange = vi.fn()
 
     beforeEach(() => {
-      const props: AvTagPickerProps = {
+      handleSelectChange.mockClear()
+
+      mountMultipleMode({
         options: mockOptions,
         handleSelectChange,
         multiple: true
-      }
-
-      wrapper = mount(AvTagPicker, {
-        props,
-        global: { stubs }
       })
     })
 
-    BddTest().when('first option is selected', () => {
+    BddTest().when('an option is selected', () => {
       beforeEach(async () => {
-        const tags = getTags()
-        await tags[0].trigger('select')
-        await wrapper.vm.$nextTick()
+        await getTags()[0].trigger('select')
       })
 
-      BddTest().then('it should call handleSelectChange with array containing first option', () => {
-        expect(handleSelectChange).toHaveBeenLastCalledWith([mockOptions[0]])
+      BddTest().then('it should call handleSelectChange with an array containing the selected option', () => {
+        expect(handleSelectChange).toHaveBeenCalledWith([mockOptions[0]])
       })
 
-      BddTest().then('it should mark first option as selected but not disabled', () => {
+      BddTest().then('it should mark the option as selected but not disabled', () => {
         const tags = getTags()
+
         expect(tags[0].props('selected')).toBe(true)
         expect(tags[0].props('disabled')).toBe(false)
-        expect(tags[1].props('selected')).toBe(false)
       })
 
-      BddTest().when('when second option is selected', () => {
+      BddTest().when('another option is selected', () => {
         beforeEach(async () => {
-          const tags = getTags()
-          await tags[1].trigger('select')
-          await wrapper.vm.$nextTick()
+          await getTags()[1].trigger('select')
         })
 
-        BddTest().then('it should call handleSelectChange with array containing both options', () => {
-          expect(handleSelectChange).toHaveBeenLastCalledWith([mockOptions[0], mockOptions[1]])
+        BddTest().then('it should call handleSelectChange with both selected options', () => {
+          expect(handleSelectChange).toHaveBeenLastCalledWith([
+            mockOptions[0],
+            mockOptions[1]
+          ])
         })
 
-        BddTest().then('both options should be selected but not disabled', () => {
+        BddTest().then('it should mark both options as selected', () => {
           const tags = getTags()
+
           expect(tags[0].props('selected')).toBe(true)
-          expect(tags[0].props('disabled')).toBe(false)
           expect(tags[1].props('selected')).toBe(true)
-          expect(tags[1].props('disabled')).toBe(false)
-        })
-      })
-    })
-
-    BddTest().and('with two options selected', () => {
-      const handleSelectChange = vi.fn()
-
-      beforeEach(async () => {
-        const props: AvTagPickerProps = {
-          options: mockOptions,
-          handleSelectChange,
-          multiple: true
-        }
-
-        wrapper = mount(AvTagPicker, {
-          props,
-          global: { stubs }
-        })
-
-        const tags = getTags()
-        await tags[0].trigger('select')
-        await wrapper.vm.$nextTick()
-        await tags[1].trigger('select')
-        await wrapper.vm.$nextTick()
-      })
-
-      BddTest().when('second option is clicked again', () => {
-        beforeEach(async () => {
-          const tags = getTags()
-          await tags[1].trigger('select')
-          await wrapper.vm.$nextTick()
-        })
-
-        BddTest().then('it should deselect the second option', () => {
-          expect(handleSelectChange).toHaveBeenLastCalledWith([mockOptions[0]])
-          const tags = getTags()
-          expect(tags[0].props('selected')).toBe(true)
           expect(tags[0].props('disabled')).toBe(false)
-          expect(tags[1].props('selected')).toBe(false)
           expect(tags[1].props('disabled')).toBe(false)
         })
       })
     })
 
-    BddTest().and('with single selected option', () => {
+    BddTest().and('with two selected options', () => {
+      beforeEach(async () => {
+        await getTags()[0].trigger('select')
+        await getTags()[1].trigger('select')
+      })
+
+      BddTest().when('a selected option is clicked again', () => {
+        beforeEach(async () => {
+          await getTags()[1].trigger('select')
+        })
+
+        BddTest().then('it should remove the option from the selection', () => {
+          expect(handleSelectChange).toHaveBeenLastCalledWith([mockOptions[0]])
+
+          const tags = getTags()
+
+          expect(tags[0].props('selected')).toBe(true)
+          expect(tags[1].props('selected')).toBe(false)
+        })
+      })
+    })
+
+    BddTest().and('with a selected option provided as a string array', () => {
       beforeEach(() => {
-        const selectedOption: string = mockOptions[0].value
-        const handleSelectChange = vi.fn()
-        const props: AvTagPickerProps = {
+        mountMultipleMode({
           options: mockOptions,
-          selected: [selectedOption],
+          selected: [mockOptions[0].value],
           multiple: true,
           handleSelectChange
-        }
-
-        wrapper = mount(AvTagPicker, {
-          props,
-          global: { stubs }
         })
       })
 
       BddTest().when('the component is mounted', () => {
-        BddTest().then('it should display the selected option as selected', () => {
+        BddTest().then('it should display the selected option', () => {
           const tags = getTags()
+
           expect(tags[0].props('selected')).toBe(true)
-          expect(tags[0].props('disabled')).toBe(false)
           expect(tags[1].props('selected')).toBe(false)
-          expect(tags[1].props('disabled')).toBe(false)
         })
       })
     })
 
-    BddTest().and('with array of selected options', () => {
+    BddTest().and('with multiple selected options provided', () => {
       beforeEach(() => {
-        const selectedOptions: string[] = [mockOptions[0].value, mockOptions[2].value]
-        const handleSelectChange = vi.fn()
-        const props: AvTagPickerProps = {
+        mountMultipleMode({
           options: mockOptions,
-          selected: selectedOptions,
-          handleSelectChange,
-          multiple: true
-        }
-
-        wrapper = mount(AvTagPicker, {
-          props,
-          global: { stubs }
+          selected: [mockOptions[0].value, mockOptions[2].value],
+          multiple: true,
+          handleSelectChange
         })
       })
 
       BddTest().when('the component is mounted', () => {
-        BddTest().then('it should display the selected options as selected', () => {
+        BddTest().then('it should display all selected options', () => {
           const tags = getTags()
+
           expect(tags[0].props('selected')).toBe(true)
-          expect(tags[0].props('disabled')).toBe(false)
           expect(tags[1].props('selected')).toBe(false)
-          expect(tags[1].props('disabled')).toBe(false)
           expect(tags[2].props('selected')).toBe(true)
-          expect(tags[2].props('disabled')).toBe(false)
         })
+      })
+    })
+  })
+
+  BddTest().and('when the selected prop changes', () => {
+    beforeEach(() => {
+      mountSingleMode({
+        options: mockOptions,
+        selected: mockOptions[0].value,
+        multiple: false,
+        handleSelectChange: vi.fn()
+      })
+    })
+
+    BddTest().when('the selected option is updated', () => {
+      beforeEach(async () => {
+        await wrapper.setProps({
+          selected: mockOptions[2].value
+        })
+      })
+
+      BddTest().then('it should update the selected option', () => {
+        const tags = getTags()
+
+        expect(tags[0].props('selected')).toBe(false)
+        expect(tags[2].props('selected')).toBe(true)
       })
     })
   })
