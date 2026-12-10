@@ -298,7 +298,6 @@ const styleVars = computed(() => ({
   <div class="av-col av-gap-xxs av-select">
     <div
       ref="group"
-      v-bind="$attrs"
       class="av-select-group"
       :class="{ [`av-select-group--${messageType}`]: message }"
     >
