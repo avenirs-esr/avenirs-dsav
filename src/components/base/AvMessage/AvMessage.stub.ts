@@ -13,7 +13,7 @@ export const AvMessageStub = defineComponent({
     }
   },
   template: `
-    <div class="av-message" :role="type === 'error' || type === 'warning' ? 'alert' : 'status'">
+    <div v-if="!!message && (Array.isArray(message) ? message.length > 0 : true)" class="av-message" :role="type === 'error' || type === 'warning' ? 'alert' : 'status'">
       <div v-for="(msg, index) in Array.isArray(message) ? message : [message]" :key="index" :class="'av-message--' + type">
         {{ msg }}
       </div>

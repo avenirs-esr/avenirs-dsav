@@ -75,6 +75,7 @@ const role = computed(() => (type === 'error' || type === 'warning' ? 'alert' : 
 
 <template>
   <div
+    v-if="messages.length > 0"
     class="av-message av-col av-gap-xs"
     :role="role"
   >

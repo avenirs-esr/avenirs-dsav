@@ -245,6 +245,22 @@ Multiple.args = {
   modelValue: [],
 }
 
+export const Error = Template.bind({})
+Error.args = {
+  label: 'Error select',
+  multiple: false,
+  modelValue: null,
+  errorMessage: 'This field is required',
+}
+
+export const Success = Template.bind({})
+Success.args = {
+  label: 'Success select',
+  multiple: false,
+  modelValue: null,
+  successMessage: 'This field is valid',
+}
+
 export const Dense = Template.bind({})
 Dense.args = {
   dense: true,
