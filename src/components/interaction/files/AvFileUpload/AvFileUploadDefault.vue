@@ -3,6 +3,8 @@ import type { Slot } from 'vue'
 import AvIcon from '@/components/base/AvIcon/AvIcon.vue'
 import AvButton from '@/components/interaction/buttons/AvButton/AvButton.vue'
 import { useFileUploadContext } from '@/components/interaction/files/AvFileUpload/AvFileUploadContext'
+import AvTooltip from '@/components/overlay/tooltips/AvTooltip/AvTooltip.vue'
+import { useTextTruncation } from '@/composables/use-text-truncation/use-text-truncation'
 import { MDI_ICONS } from '@/tokens'
 
 defineSlots<{
@@ -32,6 +34,9 @@ const previewLabel = computed(() => {
   }
   return props.fileName ?? (modelValue.value ?? []).map(f => f.name).join(', ')
 })
+
+const previewLabelRef = ref<HTMLElement>()
+const { isTruncated } = useTextTruncation(previewLabelRef)
 </script>
 
 <template>
@@ -53,9 +58,20 @@ const previewLabel = computed(() => {
             </slot>
           </div>
           <div class="content-container av-col">
-            <div v-if="isPreview">
-              <span class="b2-bold">{{ previewLabel }}</span>
-            </div>
+            <AvTooltip
+              v-if="isPreview"
+              :content="previewLabel"
+              :disabled="!isTruncated"
+              :force-focusable="isTruncated"
+              full-width
+            >
+              <div class="av-col av-ellipsis-container">
+                <span
+                  ref="previewLabelRef"
+                  class="b2-bold av-ellipsis"
+                >{{ previewLabel }}</span>
+              </div>
+            </AvTooltip>
             <div
               v-else
               class="av-col av-gap-xxs"

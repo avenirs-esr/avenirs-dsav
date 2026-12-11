@@ -10,6 +10,12 @@ import { AvModalStub } from '@/components/overlay/modals/AvModal/AvModal.stub'
 import { AvTooltipStub } from '@/components/overlay/tooltips/AvTooltip/AvTooltip.stub'
 import { BddTest } from '@/tests/utils'
 
+const mockIsTruncated = ref(false)
+
+vi.mock('@/composables/use-text-truncation/use-text-truncation', () => ({
+  useTextTruncation: () => ({ isTruncated: mockIsTruncated }),
+}))
+
 BddTest().given('a file uploader', () => {
   let wrapper: VueWrapper<InstanceType<typeof AvFileUpload>>
 
@@ -39,6 +45,7 @@ BddTest().given('a file uploader', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    mockIsTruncated.value = false
   })
 
   BddTest().and('with default props', () => {
@@ -910,6 +917,62 @@ BddTest().given('a file uploader', () => {
         await wrapper.findComponent({ name: 'AvFilePill' }).vm.$emit('delete')
 
         expect(wrapper.emitted('deleteFile')?.[0][0]).toBe(0)
+      })
+    })
+  })
+
+  BddTest().and('with a file preview label', () => {
+    const fileName = 'a-very-long-file-name-that-may-not-fit-in-the-container.pdf'
+
+    const findPreviewTooltip = () => wrapper
+      .findAllComponents(AvTooltipStub)
+      .find(tooltip => tooltip.props('content') === fileName)
+
+    BddTest().when('the label is not truncated', () => {
+      beforeEach(() => {
+        mockIsTruncated.value = false
+        wrapper = mountComponent({ fileName })
+      })
+
+      BddTest().then('it should render the label with an ellipsis class', () => {
+        const label = wrapper.find('.av-ellipsis-container .av-ellipsis')
+        expect(label.exists()).toBe(true)
+        expect(label.text()).toBe(fileName)
+      })
+
+      BddTest().then('it should disable the preview tooltip', () => {
+        const tooltip = findPreviewTooltip()
+        expect(tooltip?.exists()).toBe(true)
+        expect(tooltip?.props('disabled')).toBe(true)
+        expect(tooltip?.props('forceFocusable')).toBe(false)
+        expect(tooltip?.props('fullWidth')).toBe(true)
+      })
+    })
+
+    BddTest().when('the label is truncated', () => {
+      beforeEach(() => {
+        mockIsTruncated.value = true
+        wrapper = mountComponent({ fileName })
+      })
+
+      BddTest().then('it should enable the preview tooltip with the full label', () => {
+        const tooltip = findPreviewTooltip()
+        expect(tooltip?.exists()).toBe(true)
+        expect(tooltip?.props('content')).toBe(fileName)
+        expect(tooltip?.props('disabled')).toBe(false)
+        expect(tooltip?.props('forceFocusable')).toBe(true)
+      })
+    })
+
+    BddTest().when('there is no preview', () => {
+      beforeEach(() => {
+        mockIsTruncated.value = true
+        wrapper = mountComponent({ fileName: undefined, modelValue: null })
+      })
+
+      BddTest().then('it should not render the preview tooltip', () => {
+        expect(findPreviewTooltip()).toBeUndefined()
+        expect(wrapper.find('.av-ellipsis-container').exists()).toBe(false)
       })
     })
   })
