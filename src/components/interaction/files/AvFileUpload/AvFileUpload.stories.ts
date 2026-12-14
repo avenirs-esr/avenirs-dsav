@@ -24,7 +24,7 @@ import AvFileUpload from '@/components/interaction/files/AvFileUpload/AvFileUplo
  *   </span>
  * </p>
  */
-const meta: Meta<AvFileUploadProps> = {
+const meta: Meta<AvFileUploadProps & { pendingFileNames: string[] }> = {
   title: 'Components/Interaction/Files/AvFileUpload',
   component: AvFileUpload,
   tags: ['autodocs'],
@@ -45,6 +45,10 @@ const meta: Meta<AvFileUploadProps> = {
     confirmDelete: { control: 'boolean' },
     compact: { control: 'boolean' },
     enableMultiple: { control: 'boolean' },
+    renamable: { control: 'boolean' },
+    filePillRenamePrefixLabel: { control: 'text' },
+    filePillConfirmRenameLabel: { control: 'text' },
+    filePillCancelRenameLabel: { control: 'text' },
   },
   args: {
     ariaLabel: '',
@@ -63,6 +67,10 @@ const meta: Meta<AvFileUploadProps> = {
     confirmDelete: false,
     compact: false,
     enableMultiple: false,
+    renamable: false,
+    filePillRenamePrefixLabel: 'Rename',
+    filePillConfirmRenameLabel: 'Confirm',
+    filePillCancelRenameLabel: 'Cancel',
   },
 }
 
@@ -101,7 +109,7 @@ const files = [
 
 export default meta
 
-const Template: StoryFn<AvFileUploadProps> = args => ({
+const Template: StoryFn<AvFileUploadProps & { pendingFileNames: string[] }> = args => ({
   components: { AvFileUpload, AvIcon },
   setup () {
     return { args }
@@ -171,6 +179,44 @@ MultipleWithMaxFilesAndCountLabelAndConfirmDelete.args = {
   modelValue: files,
   deleteButtonLabel: 'Delete\u{00A0}all',
   confirmDelete: true
+}
+
+const MultipleRenamableTemplate: StoryFn<AvFileUploadProps & { pendingFileNames: string[] }> = args => ({
+  components: { AvFileUpload, AvIcon },
+  setup () {
+    const pendingFileNames = ref(args.pendingFileNames)
+
+    const filePillRenameInputsProps = computed(() =>
+      pendingFileNames.value.map(name => ({
+        errorMessage: name.trim() ? undefined : 'File name is required.',
+      })),
+    )
+
+    return {
+      args,
+      pendingFileNames,
+      filePillRenameInputsProps,
+    }
+  },
+  template: `
+    <AvFileUpload
+      v-bind="args"
+      v-model:pending-file-names="pendingFileNames"
+      :file-pill-rename-inputs-props="filePillRenameInputsProps"
+    >
+      <span class="b2-regular">Upload file</span>
+      <span class="b2-bold">PDF format</span>
+      <span class="caption-regular">or drag and drop here</span>
+    </AvFileUpload>
+  `,
+})
+
+export const MultipleRenamable = MultipleRenamableTemplate.bind({})
+MultipleRenamable.args = {
+  enableMultiple: true,
+  renamable: true,
+  modelValue: files,
+  pendingFileNames: files.map(file => file.name),
 }
 
 export const Error = Template.bind({})

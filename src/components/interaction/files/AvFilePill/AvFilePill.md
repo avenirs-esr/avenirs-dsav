@@ -12,14 +12,20 @@ The component is composed of a file attachment icon, a content area containing t
 
 | Name | Type | Default | Mandatory | Description |
 | --- | --- | --- | --- | --- |
-| `name` | `string` | | ✅ | Name of the file displayed in the pill. |
+| `name` | `string` | | ✅ | Name of the file displayed in the pill (as model value `v-model:name`). |
+| `pendingName` | `string` | `''` | | Pending name used in the rename input field (as model value `v-model:pending-name`). You can use it to validate the input before confirming the rename. |
 | `size` | `number` | `undefined` | | Size of the file in bytes. Only displayed when `showDetails` is enabled. |
 | `type` | `string` | `undefined` | | File extension displayed in uppercase. Only displayed when `showDetails` is enabled. |
 | `id` | `string` | `file-pill-${crypto.randomUUID()}` | | Unique identifier emitted by the `download` and `delete` events. |
 | `downloadable` | `boolean` | `false` | | Displays a download action button when enabled. |
 | `deletable` | `boolean` | `true` | | Displays a delete action button when enabled. |
+| `renamable` | `boolean` | `false` | | Displays a rename action button when enabled. |
 | `showDetails` | `boolean` | `false` | | Displays the file extension and formatted size below the file name when available. |
 | `downloadPrefixLabel` | `string` | `'Download'` | | Prefix label for the download button. |
+| `renamePrefixLabel` | `string` | `'Rename'` | | Prefix label for the rename button. |
+| `confirmRenameLabel` | `string` | `'Confirm'` | | Label for the confirm rename button. |
+| `cancelRenameLabel` | `string` | `'Cancel'` | | Label for the cancel rename button. |
+| `renameInputProps` | `AvInputProps` | `{ label: 'New file name', labelClass: 'caption-regular' }` | | Props for the rename input field. |
 | `deletePrefixLabel` | `string` | `'Delete'` | | Prefix label for the delete button. |
 
 ## 🔊 Events

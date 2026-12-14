@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Slot } from 'vue'
 import type { AvFileUploadContext } from '@/components/interaction/files/AvFileUpload/AvFileUploadContext'
+import type { AvInputProps } from '@/components/interaction/inputs'
 import type { AvInteractiveProps } from '@/types/interfaces.types'
 import AvFileUploadCompact from '@/components/interaction/files/AvFileUpload/AvFileUploadCompact.vue'
 import { AvFileUploadContextKey } from '@/components/interaction/files/AvFileUpload/AvFileUploadContext'
@@ -114,10 +115,39 @@ export interface AvFileUploadProps extends AvInteractiveProps {
   enableMultiple?: boolean
 
   /**
+   * Whether the file pills should allow renaming.
+   * @default false
+   */
+  renamable?: boolean
+
+  /**
    * Prefix for the download button label in AvFilePill. If not provided, the default label will be "Download {name}".
    * @default 'Download'
    */
   filePillDownloadPrefixLabel?: string
+
+  /**
+   * Prefix for the rename button label in AvFilePill.
+   * @default 'Rename'
+   */
+  filePillRenamePrefixLabel?: string
+
+  /**
+   * Label for the rename confirmation button in AvFilePill.
+   * @default 'Confirm'
+   */
+  filePillConfirmRenameLabel?: string
+
+  /**
+   * Label for the rename cancellation button in AvFilePill.
+   * @default 'Cancel'
+   */
+  filePillCancelRenameLabel?: string
+
+  /**
+   * Props for the rename input field in each AvFilePill.
+   */
+  filePillRenameInputsProps?: AvInputProps[]
 
   /**
    * Prefix for the delete button label in AvFilePill. If not provided, the default label will be "Delete {name}".
@@ -169,7 +199,12 @@ const props = withDefaults(defineProps<AvFileUploadProps>(), {
   fileName: undefined,
   compact: false,
   enableMultiple: false,
+  renamable: false,
   filePillDownloadPrefixLabel: 'Download',
+  filePillRenamePrefixLabel: 'Rename',
+  filePillConfirmRenameLabel: 'Confirm',
+  filePillCancelRenameLabel: 'Cancel',
+  filePillRenameInputsProps: () => [],
   filePillDeletePrefixLabel: 'Delete',
   confirmDeleteModalTitle: 'Are you sure you want to delete this(these) file(s)?',
   confirmDeleteModalConfirmLabel: 'Delete',
@@ -246,6 +281,7 @@ defineSlots<{
 }>()
 
 const modelValue = defineModel<File[] | null>()
+const pendingFileNames = defineModel<string[]>('pendingFileNames', { default: () => [] })
 
 const { id, accept, maxFileSizeMb, ariaLabel, disabled, validMessage, error } = toRefs(props)
 const realId = computed(() => id.value ?? `file-upload-${crypto.randomUUID()}`)
@@ -314,11 +350,13 @@ const {
 const context: AvFileUploadContext = {
   props,
   modelValue,
+  pendingFileNames,
   realId: realId.value,
   acceptTypes,
   uploadLabelAttrs,
   onChange,
   onClear,
+  onRename,
 }
 
 provide(AvFileUploadContextKey, context)
@@ -326,6 +364,37 @@ provide(AvFileUploadContextKey, context)
 defineExpose({
   pendingDeleteFilesCount: computed(() => pendingDeleteFiles.value.length)
 })
+
+function onRename (index: number, name: string) {
+  if (!modelValue.value?.[index]) {
+    return
+  }
+
+  const file = modelValue.value[index]
+
+  const renamedFile = new File(
+    [file],
+    name,
+    {
+      type: file.type,
+      lastModified: file.lastModified,
+    }
+  )
+
+  const files = [...modelValue.value]
+  files[index] = renamedFile
+
+  modelValue.value = files
+  emit('change', files)
+}
+
+watch(
+  modelValue,
+  (files) => {
+    pendingFileNames.value = files?.map(file => file.name) ?? []
+  },
+  { immediate: true }
+)
 </script>
 
 <template>

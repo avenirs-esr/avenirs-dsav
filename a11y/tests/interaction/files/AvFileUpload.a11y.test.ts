@@ -10,6 +10,7 @@ const stories = [
   'MultipleWithMaxFiles',
   'MultipleWithMaxFilesAndCountLabel',
   'MultipleWithMaxFilesAndCountLabelAndConfirmDelete',
+  'MultipleRenamable',
   'Error',
   'Success',
   'SuccessAndError',

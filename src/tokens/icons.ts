@@ -232,10 +232,12 @@ export const MDI_ICONS = {
 export const MS_ICONS = {
   BOOKMARK_STAR_OUTLINE: 'material-symbols:bookmark-star-outline',
   CHAT_OUTLINE_ROUNDED: 'material-symbols:chat-outline-rounded',
+  CHECK_ROUNDED: 'material-symbols:check-rounded',
   CLOCK_LOADER_20: 'material-symbols:clock-loader-20',
   CLOCK_LOADER_40: 'material-symbols:clock-loader-40',
   CLOCK_LOADER_60: 'material-symbols:clock-loader-60',
   CLOCK_LOADER_90: 'material-symbols:clock-loader-90',
+  CLOSE_ROUNDED: 'material-symbols:close-rounded',
   CONTENT_COPY_OUTLINE: 'material-symbols:content-copy-outline',
   CYCLE_ROUNDED: 'material-symbols:cycle-rounded',
   FEATURED_PLAY_LIST_OUTLINE: 'material-symbols:featured-play-list-outline',

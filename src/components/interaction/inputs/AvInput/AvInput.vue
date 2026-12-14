@@ -338,7 +338,7 @@ defineExpose({
             :class="finalLabelClass"
             :for="isDateInputType(type) ? `${realId}-picker` : realId"
           >
-            <span :class="labelClass">
+            <span :class="[labelClass, { 'av-text-error': isInvalid }]">
               {{ label }}
               <slot name="requiredTip">
                 <span

@@ -2,7 +2,7 @@
 import { useFileUploadContext } from '@/components/interaction/files/AvFileUpload/AvFileUploadContext'
 import { getFileExtension } from '@/utils/files/files'
 
-const { props, modelValue, onClear } = useFileUploadContext()
+const { props, modelValue, pendingFileNames, onClear, onRename } = useFileUploadContext()
 
 const files = computed(() => {
   if (modelValue.value?.length) {
@@ -24,13 +24,20 @@ const files = computed(() => {
     <AvFilePill
       v-for="(file, idx) in files"
       :key="`${file.name}-${idx}`"
+      v-model:pending-name="pendingFileNames[idx]"
       :name="file.name"
       :size="file.size"
       :type="file.type"
+      :renamable="props.renamable && !props.disabled && !!modelValue?.[idx]"
+      :rename-prefix-label="props.filePillRenamePrefixLabel"
+      :confirm-rename-label="props.filePillConfirmRenameLabel"
+      :cancel-rename-label="props.filePillCancelRenameLabel"
+      :rename-input-props="props.filePillRenameInputsProps?.[idx]"
       :deletable="!props.disabled"
       :download-prefix-label="props.filePillDownloadPrefixLabel"
       :delete-prefix-label="props.filePillDeletePrefixLabel"
       @delete="() => onClear(modelValue?.length ? modelValue[idx] : idx)"
+      @update:name="name => onRename(idx, name)"
     />
   </div>
 </template>
