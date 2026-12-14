@@ -8,6 +8,8 @@ const stories = [
   'Downloadable',
   'DownloadableAndDeletable',
   'LongFileName',
+  'Renamable',
+  'RenamableWithErrorOnEmpty',
 ]
 
 testStories(component, title, stories)

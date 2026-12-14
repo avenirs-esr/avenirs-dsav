@@ -19,7 +19,6 @@ const meta: Meta<AvFilePillProps> = {
   component: AvFilePill,
   tags: ['autodocs'],
   argTypes: {
-    name: { control: 'text' },
     size: { control: 'number' },
     type: { control: 'text' },
     id: { control: 'text' },
@@ -28,7 +27,6 @@ const meta: Meta<AvFilePillProps> = {
     showDetails: { control: 'boolean' },
   },
   args: {
-    name: 'Document.pdf',
     size: 5123456,
     type: 'pdf',
     id: 'document-pdf',
@@ -40,12 +38,28 @@ const meta: Meta<AvFilePillProps> = {
 
 export default meta
 
-const Template: StoryFn<AvFilePillProps> = args => ({
+const Template: StoryFn<AvFilePillProps & { nameModel: string, pendingNameModel: string }> = args => ({
   components: { AvFilePill },
   setup () {
-    return { args }
+    const model = ref<(string)>(args.nameModel ?? 'Document.pdf')
+    const pendingNameModel = ref<(string)>(args.pendingNameModel ?? '')
+
+    const renameInputProps = computed(() => ({
+      errorMessage: pendingNameModel.value.trim() === ''
+        ? 'File name cannot be empty'
+        : undefined
+    }))
+
+    return { args, model, pendingNameModel, renameInputProps }
   },
-  template: '<AvFilePill v-bind="args" />',
+  template: `
+    <AvFilePill
+      v-bind="args"
+      v-model:name="model"
+      v-model:pending-name="pendingNameModel"
+      :rename-input-props="renameInputProps"
+    />
+  `,
 })
 
 export const Default = Template.bind({})
@@ -71,6 +85,21 @@ DownloadableAndDeletable.args = {
 
 export const LongFileName = Template.bind({})
 LongFileName.args = {
-  name: 'very-long-file-name-that-should-be-truncated-in-the-file-pill-component.pdf',
+  nameModel: 'very-long-file-name-that-should-be-truncated-in-the-file-pill-component.pdf',
   showDetails: true,
+}
+
+export const Renamable = Template.bind({})
+Renamable.args = {
+  renamable: true,
+  showDetails: true,
+}
+
+export const RenamableWithErrorOnEmpty = Template.bind({})
+RenamableWithErrorOnEmpty.args = {
+  renamable: true,
+  showDetails: true,
+  renameInputProps: {
+    errorMessage: RenamableWithErrorOnEmpty.args?.nameModel === '' ? 'File name cannot be empty' : undefined
+  }
 }

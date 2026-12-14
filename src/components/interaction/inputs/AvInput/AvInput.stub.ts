@@ -33,5 +33,16 @@ export const AvInputStub = defineComponent({
     dataTestid: String,
   },
   emits: ['update:modelValue'],
+  setup (_, { expose }) {
+    const inputRef = ref<HTMLInputElement | null>(null)
+
+    function focus () {
+      inputRef.value?.focus()
+    }
+
+    expose({ focus })
+
+    return { inputRef }
+  },
   template: '<div><input @input="$emit(\'update:modelValue\', $event.target.value)" :data-testid="dataTestid || \'av-input-stub\'" :aria-label="ariaLabel" :value="modelValue" :placeholder="placeholder" :disabled="disabled" :required="required" :maxlength="maxlength" /><slot name="requiredTip" /><slot name="maxLengthCaption" :current-value="modelValue" /><slot name="suffix" /></div>'
 })

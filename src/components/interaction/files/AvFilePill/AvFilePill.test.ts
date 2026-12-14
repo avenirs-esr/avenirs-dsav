@@ -4,22 +4,23 @@ import { mount } from '@vue/test-utils'
 import { expect } from 'vitest'
 import { AvIconStub } from '@/components/base/AvIcon/AvIcon.stub'
 import AvFilePill from '@/components/interaction/files/AvFilePill/AvFilePill.vue'
-import { AvButtonStub } from '@/tests'
+import { AvButtonStub, AvInputStub } from '@/tests'
 import { BddTest } from '@/tests/utils'
 
-const defaultProps: AvFilePillProps = {
+const defaultProps = {
   name: 'report.pdf',
   size: 5123456,
   type: 'pdf',
 }
 
-function mountWithProps (props: Partial<AvFilePillProps> = {}): VueWrapper<InstanceType<typeof AvFilePill>> {
+function mountWithProps (props: Partial<AvFilePillProps> & { name?: string } = {}): VueWrapper<InstanceType<typeof AvFilePill>> {
   return mount<typeof AvFilePill>(AvFilePill, {
     props: { ...defaultProps, ...props },
     global: {
       stubs: {
         AvButton: AvButtonStub,
         AvIcon: AvIconStub,
+        AvInput: AvInputStub,
       },
     },
   })
@@ -50,6 +51,11 @@ BddTest().given('an AvFilePill with default props', () => {
       const wrapper = mountWithProps()
       expect(findButtonByLabel(wrapper, 'Download report.pdf')).toBeUndefined()
     })
+
+    BddTest().then('it should not display the rename button', () => {
+      const wrapper = mountWithProps()
+      expect(findButtonByLabel(wrapper, 'Rename report.pdf')).toBeUndefined()
+    })
   })
 })
 
@@ -65,6 +71,14 @@ BddTest().given('an AvFilePill with showDetails enabled', () => {
     BddTest().then('it should display the type alone', () => {
       const wrapper = mountWithProps({ size: undefined, showDetails: true })
       expect(wrapper.text()).toContain('PDF')
+      expect(wrapper.text()).not.toContain('·')
+    })
+  })
+
+  BddTest().when('only the size is provided', () => {
+    BddTest().then('it should display the formatted size alone', () => {
+      const wrapper = mountWithProps({ type: undefined, showDetails: true })
+      expect(wrapper.text()).toContain('4.89 MB')
       expect(wrapper.text()).not.toContain('·')
     })
   })
@@ -98,6 +112,31 @@ BddTest().given('an AvFilePill with the action props', () => {
       expect(findButtonByLabel(wrapper, 'Download report.pdf')).toBeDefined()
     })
   })
+
+  BddTest().when('renamable is true', () => {
+    BddTest().then('it should display the rename button', () => {
+      const wrapper = mountWithProps({ renamable: true })
+      expect(findButtonByLabel(wrapper, 'Rename report.pdf')).toBeDefined()
+    })
+  })
+
+  BddTest().when('custom action labels are provided', () => {
+    BddTest().then('it should use the provided labels', () => {
+      const wrapper = mountWithProps({
+        cancelRenameLabel: 'Abort',
+        confirmRenameLabel: 'Save',
+        deletePrefixLabel: 'Remove',
+        downloadPrefixLabel: 'Get',
+        renamePrefixLabel: 'Edit',
+        downloadable: true,
+        renamable: true,
+      })
+
+      expect(findButtonByLabel(wrapper, 'Get report.pdf')).toBeDefined()
+      expect(findButtonByLabel(wrapper, 'Edit report.pdf')).toBeDefined()
+      expect(findButtonByLabel(wrapper, 'Remove report.pdf')).toBeDefined()
+    })
+  })
 })
 
 BddTest().given('an AvFilePill emitting its events', () => {
@@ -125,6 +164,160 @@ BddTest().given('an AvFilePill emitting its events', () => {
       await findButtonByLabel(wrapper, 'Delete report.pdf')?.trigger('click')
 
       expect(wrapper.emitted('delete')?.[0]?.[0] as string).toMatch(/^file-pill-/)
+    })
+  })
+})
+
+BddTest().given('an AvFilePill with renaming enabled', () => {
+  BddTest().when('the rename button is clicked', () => {
+    BddTest().then('it should display the rename input initialized with the current name', async () => {
+      const wrapper = mountWithProps({ renamable: true })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+
+      expect(wrapper.findComponent(AvInputStub).exists()).toBe(true)
+      expect(wrapper.find('input').element.value).toBe('report.pdf')
+    })
+
+    BddTest().then('it should hide the action buttons', async () => {
+      const wrapper = mountWithProps({
+        downloadable: true,
+        renamable: true,
+      })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+
+      expect(findButtonByLabel(wrapper, 'Download report.pdf')).toBeUndefined()
+      expect(findButtonByLabel(wrapper, 'Delete report.pdf')).toBeUndefined()
+    })
+  })
+
+  BddTest().when('the pending name is modified and the rename is confirmed', () => {
+    BddTest().then('it should update the name model', async () => {
+      const wrapper = mountWithProps({ renamable: true })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+      await wrapper.find('input').setValue('new-report.pdf')
+      await findButtonByLabel(wrapper, 'Confirm')?.trigger('click')
+
+      expect(wrapper.emitted('update:name')?.[0]).toEqual(['new-report.pdf'])
+      expect(wrapper.text()).toContain('new-report.pdf')
+    })
+
+    BddTest().then('it should exit rename mode', async () => {
+      const wrapper = mountWithProps({ renamable: true })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+      await wrapper.find('input').setValue('new-report.pdf')
+      await findButtonByLabel(wrapper, 'Confirm')?.trigger('click')
+
+      expect(wrapper.findComponent(AvInputStub).exists()).toBe(false)
+      expect(findButtonByLabel(wrapper, 'Rename new-report.pdf')).toBeDefined()
+    })
+  })
+
+  BddTest().when('the rename is cancelled', () => {
+    BddTest().then('it should discard the pending name', async () => {
+      const wrapper = mountWithProps({ renamable: true })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+      await wrapper.find('input').setValue('new-report.pdf')
+      await findButtonByLabel(wrapper, 'Cancel')?.trigger('click')
+
+      expect(wrapper.emitted('update:pendingName')?.[0]).toEqual(['report.pdf'])
+      expect(wrapper.text()).toContain('report.pdf')
+      expect(wrapper.text()).not.toContain('new-report.pdf')
+    })
+
+    BddTest().then('it should exit rename mode', async () => {
+      const wrapper = mountWithProps({ renamable: true })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+      await findButtonByLabel(wrapper, 'Cancel')?.trigger('click')
+
+      expect(wrapper.findComponent(AvInputStub).exists()).toBe(false)
+      expect(findButtonByLabel(wrapper, 'Rename report.pdf')).toBeDefined()
+    })
+  })
+
+  BddTest().when('the Enter key is pressed in the rename input', () => {
+    BddTest().then('it should confirm the rename', async () => {
+      const wrapper = mountWithProps({ renamable: true })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+      await wrapper.find('input').setValue('new-report.pdf')
+      await wrapper.find('input').trigger('keydown.enter')
+
+      expect(wrapper.emitted('update:name')?.[0]).toEqual(['new-report.pdf'])
+    })
+  })
+
+  BddTest().when('the Escape key is pressed in the rename input', () => {
+    BddTest().then('it should cancel the rename', async () => {
+      const wrapper = mountWithProps({ renamable: true })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+      await wrapper.find('input').setValue('new-report.pdf')
+      await wrapper.find('input').trigger('keydown.esc')
+
+      expect(wrapper.emitted('update:name')).toBeUndefined()
+      expect(wrapper.findComponent(AvInputStub).exists()).toBe(false)
+    })
+  })
+
+  BddTest().when('the input has a validation error', () => {
+    BddTest().then('it should disable the confirmation button', async () => {
+      const wrapper = mountWithProps({
+        renamable: true,
+        renameInputProps: {
+          errorMessage: 'Invalid file name',
+        },
+      })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+
+      expect(findButtonByLabel(wrapper, 'Confirm')?.props('disabled')).toBe(true)
+    })
+
+    BddTest().then('it should provide the validation error as the disabled tooltip', async () => {
+      const wrapper = mountWithProps({
+        renamable: true,
+        renameInputProps: {
+          errorMessage: 'Invalid file name',
+        },
+      })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+
+      expect(findButtonByLabel(wrapper, 'Confirm')?.props('disabledTooltip')).toBe('Invalid file name')
+    })
+
+    BddTest().then('it should join multiple validation errors in the disabled tooltip', async () => {
+      const wrapper = mountWithProps({
+        renamable: true,
+        renameInputProps: {
+          errorMessage: ['Required', 'Invalid file name'],
+        },
+      })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+
+      expect(findButtonByLabel(wrapper, 'Confirm')?.props('disabledTooltip')).toBe('Required, Invalid file name')
+    })
+
+    BddTest().then('it should not update the name', async () => {
+      const wrapper = mountWithProps({
+        renamable: true,
+        renameInputProps: {
+          errorMessage: 'Invalid file name',
+        },
+      })
+
+      await findButtonByLabel(wrapper, 'Rename report.pdf')?.trigger('click')
+      await wrapper.find('input').setValue('new-report.pdf')
+      await findButtonByLabel(wrapper, 'Confirm')?.trigger('click')
+
+      expect(wrapper.emitted('update:name')).toBeUndefined()
     })
   })
 })

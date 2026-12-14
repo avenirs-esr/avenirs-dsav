@@ -32,7 +32,12 @@ It handles file validation, including accepted file types, maximum file size, an
 | `disabledTooltip` | `string` | | | Tooltip text displayed when the file upload is disabled. |
 | `compact` | `boolean` | `false` | | Display in compact mode with file pills. |
 | `enableMultiple` | `boolean` | `false` | | Enable multiple file uploads. |
+| `renamable` | `boolean` | `false` | | Whether file pills allow renaming. Renaming is available for files provided through `modelValue`. |
 | `filePillDownloadPrefixLabel` | `string` | `'Download'` | | Prefix label for the download button in file pills. |
+| `filePillRenamePrefixLabel` | `string` | `'Rename'` | | Prefix label for the rename button in file pills. |
+| `filePillConfirmRenameLabel` | `string` | `'Confirm'` | | Label for the rename confirmation button in file pills. |
+| `filePillCancelRenameLabel` | `string` | `'Cancel'` | | Label for the rename cancellation button in file pills. |
+| `filePillRenameInputsProps` | `AvInputProps[]` | `[]` | | Props passed to the rename input of each file pill, by file index. Use this to configure input validation and display validation errors. |
 | `filePillDeletePrefixLabel` | `string` | `'Delete'` | | Prefix label for the delete button in file pills. |
 
 ## 🔊 Events
@@ -40,6 +45,7 @@ It handles file validation, including accepted file types, maximum file size, an
 | Name | Data (*payload*) | Description |
 | --- | --- | --- |
 | `'update:modelValue'` | The updated files array (`File[] \| null`) | Event emitted when the files array is updated. |
+| `'update:pendingFileNames'` | The updated pending file names (`string[]`) | Event emitted when a file pill's name is being edited. Use `v-model:pending-file-names` to observe the names currently entered in the rename inputs. |
 | `'update:validMessage'` | The updated message (`string \| null`) | Event emitted when the validMessage is updated. |
 | `'update:error'` | The updated error message (`string \| null`) | Event emitted when the error is updated. |
 | `'change'` | The new list of accepted files (`File[]`) | Event emitted when the selected file(s) change. |
@@ -273,6 +279,49 @@ const files = ref<File[] | null>([new File(['a'], 'a.pdf'), new File(['b'], 'b.p
   />
 </template>
 ```
+
+
+### Renaming files and validating their names
+
+Set `renamable` to allow users to rename files displayed in file pills. The actual files are updated only when the rename is confirmed.
+
+`AvFileUpload` also exposes the names currently being edited through the `pendingFileNames` model (`v-model:pending-file-names`). This lets the parent component define reactive validation rules and pass the corresponding input props through `filePillRenameInputsProps`. Each entry in this array applies to the file at the same index.
+
+The following example displays an error whenever a rename input is empty:
+
+```vue
+<script setup lang="ts">
+import { AvFileUpload } from '@avenirs-esr/avenirs-dsav'
+import { computed, ref } from 'vue'
+
+const files = ref<File[] | null>([
+  new File(['a'], 'a.pdf'),
+  new File(['b'], 'b.pdf')
+])
+
+const pendingFileNames = ref(files.value.map(file => file.name))
+
+const filePillRenameInputsProps = computed(() =>
+  pendingFileNames.value.map(name => ({
+    errorMessage: name.trim() ? undefined : 'File name is required.'
+  }))
+)
+</script>
+
+<template>
+  <AvFileUpload
+    v-model="files"
+    v-model:pending-file-names="pendingFileNames"
+    :file-pill-rename-inputs-props="filePillRenameInputsProps"
+    renamable
+    enable-multiple
+    title="Rename attached documents"
+    description="Attach documents"
+  />
+</template>
+```
+
+The parent can use `pendingFileNames` to implement any validation rule. For example, it can check file extensions, duplicate names, or required naming conventions. The corresponding `errorMessage` is passed to the matching rename input.
 
 ### Compact variant (multiple files)
 
