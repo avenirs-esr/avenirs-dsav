@@ -1,4 +1,5 @@
 import type { PropType } from 'vue'
+import type { AvInputProps } from '@/components/interaction/inputs'
 import { AvInteractivePropsStub } from '@/types/interfaces.stub'
 
 export const AvFileUploadStub = defineComponent({
@@ -37,6 +38,10 @@ export const AvFileUploadStub = defineComponent({
       type: Array as PropType<File[] | null>,
       required: false
     },
+    pendingFileNames: {
+      type: Array as PropType<string[]>,
+      required: false
+    },
     maxWidth: {
       type: String,
       required: false
@@ -50,22 +55,6 @@ export const AvFileUploadStub = defineComponent({
       required: true
     },
     deleteButtonLabel: {
-      type: String,
-      required: false
-    },
-    confirmDelete: {
-      type: Boolean,
-      required: false
-    },
-    confirmDeleteModalTitle: {
-      type: String,
-      required: false
-    },
-    confirmDeleteModalConfirmLabel: {
-      type: String,
-      required: false
-    },
-    confirmDeleteModalCancelLabel: {
       type: String,
       required: false
     },
@@ -85,9 +74,54 @@ export const AvFileUploadStub = defineComponent({
       type: Boolean,
       required: false
     },
+    renamable: {
+      type: Boolean,
+      default: false
+    },
+    filePillDownloadPrefixLabel: {
+      type: String,
+      default: 'Download'
+    },
+    filePillRenamePrefixLabel: {
+      type: String,
+      default: 'Rename'
+    },
+    filePillConfirmRenameLabel: {
+      type: String,
+      default: 'Confirm'
+    },
+    filePillCancelRenameLabel: {
+      type: String,
+      default: 'Cancel'
+    },
+    filePillRenameInputsProps: {
+      type: Array as PropType<AvInputProps[]>,
+      required: false
+    },
+    filePillDeletePrefixLabel: {
+      type: String,
+      default: 'Delete'
+    },
+    confirmDelete: {
+      type: Boolean,
+      required: false
+    },
+    confirmDeleteModalTitle: {
+      type: String,
+      required: false
+    },
+    confirmDeleteModalConfirmLabel: {
+      type: String,
+      required: false
+    },
+    confirmDeleteModalCancelLabel: {
+      type: String,
+      required: false
+    },
   },
   emits: [
     'update:modelValue',
+    'update:pendingFileNames',
     'update:validMessage',
     'update:error',
     'change',
