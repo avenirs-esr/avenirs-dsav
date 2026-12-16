@@ -10,6 +10,8 @@ export const AvCardStub = defineComponent({
     collapsed: { type: Boolean, default: false },
     collapseLabel: { type: String, default: 'Collapse card' },
     expandLabel: { type: String, default: 'Expand card' },
+    radius: { type: String, default: 'var(--radius-2xl)' },
+    hoverBorderColor: { type: String },
   },
   setup (props, { expose }) {
     const internalCollapsed = ref(props.collapsed)

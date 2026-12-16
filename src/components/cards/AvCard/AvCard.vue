@@ -66,6 +66,13 @@ export interface AvCardProps {
    * @default 'var(--radius-2xl)'
    */
   radius?: string
+
+  /**
+   * The border color of the card when hovered.
+   * A hover border only appears when this property is set.
+   * @default undefined
+   */
+  hoverBorderColor?: string
 }
 
 const {
@@ -78,7 +85,8 @@ const {
   collapsed: defaultCollapsed = false,
   collapseLabel = 'Collapse card',
   expandLabel = 'Expand card',
-  radius = 'var(--radius-2xl)'
+  radius = 'var(--radius-2xl)',
+  hoverBorderColor = undefined
 } = defineProps<AvCardProps>()
 
 /**
@@ -232,6 +240,7 @@ defineExpose({
     :class="{
       'av-card--collapsible': collapsible,
       'av-card--hovering-interactive': isHoveringInteractive,
+      'av-card--hoverable': !!hoverBorderColor,
     }"
     :style="{ borderColor, background: backgroundColor }"
     data-testid="av-card"
@@ -318,6 +327,11 @@ defineExpose({
       background-color: var(--dark-background-primary2);
       color: var(--other-background-base);
     }
+  }
+
+  &--hoverable:hover {
+    border: 1px solid v-bind('hoverBorderColor') !important;
+    box-shadow: 0 0 0 2px v-bind('hoverBorderColor');
   }
 
   &--hovering-interactive .av-card__title:hover {

@@ -400,5 +400,115 @@ BddTest().given('an AvCard', () => {
         expect(wrapper.text()).not.toContain('Contenu principal')
       })
     })
+
+    BddTest().and('with custom style props', () => {
+      BddTest().then('it should apply custom styles', async () => {
+        wrapper = await mountWithRouter<typeof AvCard>(AvCard, {
+          props: {
+            borderColor: 'blue',
+            backgroundColor: 'yellow',
+            radius: '12px',
+            hoverBorderColor: 'red',
+          },
+        })
+
+        const card = wrapper.get('.av-card')
+
+        expect(card.attributes('style')).toContain('border-color: blue')
+        expect(card.attributes('style')).toContain('background: yellow')
+        expect(card.classes()).toContain('av-card--hoverable')
+      })
+    })
+
+    BddTest().and('with a custom title height', () => {
+      BddTest().then('it should apply the height to the title', async () => {
+        wrapper = await mountWithRouter<typeof AvCard>(AvCard, {
+          props: {
+            titleHeight: '80px',
+          },
+          slots: {
+            title: '<h2>Titre</h2>',
+          },
+          global: {
+            stubs,
+          },
+        })
+
+        const title = wrapper.get('.av-card__title')
+
+        expect(title.attributes('style')).toContain('min-height: 80px')
+        expect(title.attributes('style')).toContain('max-height: 80px')
+      })
+    })
+
+    BddTest().and('with custom collapse labels', () => {
+      BddTest().then('it should apply the appropriate accessibility attributes', async () => {
+        wrapper = await mountWithRouter<typeof AvCard>(AvCard, {
+          props: {
+            collapsible: true,
+            collapseLabel: 'Réduire la carte',
+            expandLabel: 'Développer la carte',
+          },
+          slots: {
+            title: '<h2>Titre</h2>',
+          },
+          global: {
+            stubs,
+          },
+        })
+
+        const toggleButton = wrapper.findComponent(AvButtonStub)
+
+        expect(toggleButton.props('label')).toBe('Réduire la carte')
+        expect(toggleButton.attributes('aria-expanded')).toBe('true')
+        expect(toggleButton.attributes('aria-controls')).toBeTruthy()
+
+        await toggleButton.trigger('click')
+
+        expect(toggleButton.props('label')).toBe('Développer la carte')
+        expect(toggleButton.attributes('aria-expanded')).toBe('false')
+      })
+    })
+
+    BddTest().and('is not collapsible', () => {
+      BddTest().then('it should not collapse when toggleCollapsed is called', async () => {
+        wrapper = await mountWithRouter<typeof AvCard>(AvCard, {
+          props: {
+            collapsible: false,
+          },
+          slots: {
+            title: '<h2>Titre</h2>',
+            default: '<p>Contenu principal</p>',
+          },
+          global: {
+            stubs,
+          },
+        })
+
+        wrapper.vm.toggleCollapsed()
+        await wrapper.vm.$nextTick()
+
+        expect(wrapper.get('.av-card').attributes('data-collapsed')).toBe('false')
+      })
+    })
+
+    BddTest().and('is collapsible without a title slot', () => {
+      BddTest().then('it should render the content without a collapse button', async () => {
+        wrapper = await mountWithRouter<typeof AvCard>(AvCard, {
+          props: {
+            collapsible: true,
+          },
+          slots: {
+            default: '<p>Contenu principal</p>',
+          },
+          global: {
+            stubs,
+          },
+        })
+
+        expect(wrapper.text()).toContain('Contenu principal')
+        expect(wrapper.findComponent(AvButtonStub).exists()).toBe(false)
+      })
+    })
   })
 })
