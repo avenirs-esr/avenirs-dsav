@@ -54,6 +54,7 @@ const meta: Meta<AvCardProps> = {
     titleHeight: { control: 'text' },
     collapsible: { control: 'boolean' },
     collapsed: { control: 'boolean' },
+    hoverBorderColor: { control: 'color' },
   },
   args: {
     backgroundColor: 'var(--card)',
@@ -61,7 +62,8 @@ const meta: Meta<AvCardProps> = {
     titleBackground: 'var(--surface-background)',
     titleHeight: undefined,
     collapsible: false,
-    collapsed: false
+    collapsed: false,
+    hoverBorderColor: undefined
   },
 }
 
@@ -131,6 +133,11 @@ CollapsedByDefault.args = {
 export const TitleOnly = Template.bind({})
 TitleOnly.args = {
   titleOnly: true,
+}
+
+export const HoverBorderColor = Template.bind({})
+HoverBorderColor.args = {
+  hoverBorderColor: 'var(--dark-background-primary1)',
 }
 
 const TemplateDynamicTitle: StoryFn<AvCardProps> = args => ({

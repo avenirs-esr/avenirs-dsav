@@ -30,7 +30,7 @@ When the `collapsible` prop is enabled, the card displays only the `title` slot 
 | `collapseLabel` | `string` | `'Collapse card'` | | ARIA label for the collapse button when the card is expanded. |
 | `expandLabel` | `string` | `'Expand card'` | | ARIA label for the expand button when the card is collapsed. |
 | `radius` | `string` | `'var(--radius-2xl)'` | | The border radius of the card. |
-
+| `hoverBorderColor` | `string` | `undefined` | | The border color of the card when hovered. The card will have a hover effect only if this prop is set. |
 
 ## 🔊 Events
 
